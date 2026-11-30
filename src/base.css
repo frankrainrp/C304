@@ -1,16 +1,16 @@
 @font-face {
   font-family: LarkeThin;
-  src: url('../assets/type/LarkeNeue-Thin.ttf') format('truetype');
+  src: url('./assets/type/LarkeNeue-Thin.ttf') format('truetype');
   font-display: swap;
 }
 @font-face {
   font-family: LarkeBold;
-  src: url('../assets/type/LarkeNeue-Bold.ttf') format('truetype');
+  src: url('./assets/type/LarkeNeue-Bold.ttf') format('truetype');
   font-display: swap;
 }
 @font-face {
   font-family: BiToIcons;
-  src: url('../assets/type/Ionicons.ttf') format('truetype');
+  src: url('./assets/type/Ionicons.ttf') format('truetype');
   font-display: block;
 }
 html, body, #root {

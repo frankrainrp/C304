@@ -1,9 +1,11 @@
 node_modules/
 dist/
+build/
 .vite/
 coverage/
 *.log
 .env
 .env.*
 !.env.example
+!.env.production
 .DS_Store

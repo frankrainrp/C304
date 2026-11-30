@@ -1,11 +1,12 @@
 import { Image, StyleSheet } from 'react-native-web';
+import logo from '../assets/bito-logo.png';
 import './workspaceContrast.css';
 
 export function DesktopBrand() {
   return (
     <Image
       testID="desktop-brand-logo"
-      source={new URL('../../assets/bito-logo.png', import.meta.url).href}
+      source={logo}
       accessibilityLabel="BiTo"
       resizeMode="contain"
       style={styles.logo}
