@@ -9,32 +9,32 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native-web';
-import { BitoText as Text } from './src/bito/Typography.jsx';
-import { BitoGlyph } from './src/bito/BitoGlyph.jsx';
-import { AgentMark } from './src/chat/AgentMark.jsx';
-import { PageBackground } from './src/bito/PageBackground.jsx';
-import { randomUUID } from './src/id.js';
-import { AssistantScreen } from './src/AssistantScreen.jsx';
-import { TaskSummary } from './src/TaskSummary.jsx';
-import { useAssistant } from './src/useAssistant.js';
-import { TaskEditor, TextEditor } from './src/editors.jsx';
-import { blankTask, dateKey, upsert } from './src/model.js';
-import { CalendarScreen, NotesScreen, TasksScreen } from './src/screens.jsx';
-import { DesktopTasks } from './src/desktop/DesktopTasks.jsx';
-import { playTaskSound, prepareTaskSound } from './src/desktop/taskFeedback.js';
-import { dismissDesktopTaskEffects } from './src/desktop/useTaskCompletion.js';
-import { reviseTasks } from './src/desktop/taskEdits.js';
-import { DesktopNotes } from './src/desktop/DesktopVault.jsx';
-import { DesktopBrand } from './src/desktop/DesktopBrand.jsx';
-import { DesktopSearch } from './src/desktop/DesktopSearch.jsx';
-import { DesktopDashboard } from './src/dashboard/DesktopDashboard.jsx';
-import { desktopTabKeyboard } from './src/desktop/tabKeyboard.js';
-import { EditorSurface } from './src/desktop/EditorSurface.jsx';
+import { BitoText as Text } from './bito/Typography.jsx';
+import { BitoGlyph } from './bito/BitoGlyph.jsx';
+import { AgentMark } from './chat/AgentMark.jsx';
+import { PageBackground } from './bito/PageBackground.jsx';
+import { randomUUID } from './id.js';
+import { AssistantScreen } from './AssistantScreen.jsx';
+import { TaskSummary } from './TaskSummary.jsx';
+import { useAssistant } from './useAssistant.js';
+import { TaskEditor, TextEditor } from './editors.jsx';
+import { blankTask, dateKey, upsert } from './model.js';
+import { CalendarScreen, NotesScreen, TasksScreen } from './screens.jsx';
+import { DesktopTasks } from './desktop/DesktopTasks.jsx';
+import { playTaskSound, prepareTaskSound } from './desktop/taskFeedback.js';
+import { dismissDesktopTaskEffects } from './desktop/useTaskCompletion.js';
+import { reviseTasks } from './desktop/taskEdits.js';
+import { DesktopNotes } from './desktop/DesktopVault.jsx';
+import { DesktopBrand } from './desktop/DesktopBrand.jsx';
+import { DesktopSearch } from './desktop/DesktopSearch.jsx';
+import { DesktopDashboard } from './dashboard/DesktopDashboard.jsx';
+import { desktopTabKeyboard } from './desktop/tabKeyboard.js';
+import { EditorSurface } from './desktop/EditorSurface.jsx';
 
-import { SourceButton, colors, s } from './src/ui.jsx';
-import { useScreenTransition } from './src/useScreenTransition.js';
-import { useKeyboardLayout } from './src/useKeyboardLayout.js';
-import { useWorkspace } from './src/useWorkspace.js';
+import { SourceButton, colors, s } from './ui.jsx';
+import { useScreenTransition } from './useScreenTransition.js';
+import { useKeyboardLayout } from './useKeyboardLayout.js';
+import { useWorkspace } from './useWorkspace.js';
 
 const tabs = [
   { id: 'assistant', label: 'Assistant', icon: 'chatbubble-ellipses-outline' },

@@ -73,42 +73,60 @@ App
 
 ## 8. Technical structure
 
+### Technology stack
+
+- React 19 and React DOM for the application and browser rendering.
+- Create React App (`react-scripts` 5.0.1) for the development server and production build.
+- React Native Web for shared interface primitives and responsive layouts.
+- CodeMirror 6 for the Notes editor.
+- Node's built-in test runner for the existing automated test suite.
+
+Create React App is intentionally used for this CA1 project to align the development workflow and commands with the C304 teaching materials. The application remains a browser-based React frontend; this tooling change does not alter its features or planned CA2 architecture.
+
+### Development commands
+
+```bash
+npm ci
+npm start
+npm test
+npm run build
+```
+
+`npm start` runs the CRA development server. `npm run build` creates the deployable production output in `build/`. The `homepage` setting in `package.json` keeps generated asset paths relative for portable static deployment.
+
 ### Folder structure
 
-This is a target architecture
+The current frontend structure is:
 
 ```text
 C304/
-├── App.jsx                 # Shared state, callbacks and active view
-├── index.html
-├── vite.config.js
+├── .env.production         # CRA production build setting
 ├── package.json
 ├── package-lock.json
 ├── public/
-├── assets/
+│   ├── index.html          # CRA HTML template
+│   ├── bito-logo.png       # Browser icon
+│   └── notes-licenses.txt
 ├── src/
-│   ├── components/
-│   │   ├── Navigation.jsx
-│   │   ├── TaskCard.jsx
-│   │   ├── TaskForm.jsx
-│   │   ├── TaskFilters.jsx
-│   │   ├── MonthGrid.jsx
-│   │   ├── DailyTasks.jsx
-│   │   ├── NoteCard.jsx
-│   │   ├── NoteForm.jsx
-│   │   └── StatCard.jsx
-│   ├── pages/
-│   │   ├── Tasks.jsx
-│   │   ├── Calendar.jsx
-│   │   ├── Notes.jsx
-│   │   ├── Dashboard.jsx
-│   │   └── Agent.jsx       # Optional; isolate existing advanced code
-│   ├── data.js
-│   └── styles.css
+│   ├── index.js            # CRA JavaScript entry point
+│   ├── App.jsx             # Shared state, callbacks and active view
+│   ├── base.css
+│   ├── assets/             # Fonts, images and asset licences
+│   ├── bito/               # Shared BiTo visual components
+│   ├── browser/            # Browser-specific helpers
+│   ├── chat/               # Agent interface and integration logic
+│   ├── course/             # Fictional sample workspace data
+│   ├── dashboard/          # Dashboard view and derived statistics
+│   ├── desktop/            # Desktop Tasks, Calendar and Notes views
+│   └── screens.jsx         # Mobile Tasks, Calendar and Notes views
+├── tests/                  # Node automated tests
 ├── docs/
 │   └── screenshots/
+├── build/                  # Generated CRA production output; not committed
 └── README.md
 ```
+
+`public/index.html` supplies the root HTML element. CRA injects the generated scripts, which start from `src/index.js`; that entry renders `src/App.jsx` with React's `createRoot()` API.
 
 ### State and data flow
 

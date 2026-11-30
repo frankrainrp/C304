@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { Animated, Easing, Image, Platform, StyleSheet, View } from 'react-native-web';
+import standingImage from '../assets/chat/butler-standing.png';
+import thinkingImage from '../assets/chat/butler-thinking.png';
 import { useReducedMotion } from '../bito/useReducedMotion.js';
 import { colors } from '../ui.jsx';
 
@@ -10,12 +12,12 @@ const width = Math.round(683 * scale);
 const height = Math.round(1099 * scale);
 const poses = {
   standing: {
-    source: new URL('../../assets/chat/butler-standing.png', import.meta.url).href,
+    source: standingImage,
     width: 374,
     height: 1094,
   },
   thinking: {
-    source: new URL('../../assets/chat/butler-thinking.png', import.meta.url).href,
+    source: thinkingImage,
     width: 324,
     height: 1056,
   },

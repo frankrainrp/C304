@@ -28,7 +28,9 @@ function sessionTitle(session) {
 }
 
 export function useAssistant(workspace) {
-  const [endpoint, setEndpoint] = useState(() => serverEndpoint(import.meta.env.VITE_BUTLER_CHAT_URL ?? '') ?? '');
+  const [endpoint, setEndpoint] = useState(
+    () => serverEndpoint(process.env.REACT_APP_BUTLER_CHAT_URL ?? '') ?? '',
+  );
   const [model, setModel] = useState();
   const [catalog, setCatalog] = useState([]);
   const [catalogStatus, setCatalogStatus] = useState('idle');
