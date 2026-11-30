@@ -44,19 +44,11 @@ BiTo aims to support planning and organisation; it does not claim to prevent bur
 
 | View | Core CA1 features | Owner |
 | --- | --- | --- |
-| Tasks | Add, edit, delete and complete assignments; search; filter by module, priority and status; sort by deadline; show overdue and empty states | Zheng Chengchao |
+| Tasks | Add, edit, delete and complete assignments; search; filter by module, priority and status; sort by deadline; show overdue and empty states; shared task state, Tasks–Calendar integration and research synthesis | Zheng Chengchao |
 | Calendar | Monthly view, previous/next month, selected date, daily tasks, create study sessions, edit existing dated tasks | Zheng Chengchao |
-| Notes | Add, edit and delete plain-text notes; module categories; search; validation and empty states | Paul Chin |
-| Dashboard | Total, completed, pending and overdue tasks; completion rate; upcoming deadlines; optional simple visualisation | Feng Kaiduo |
+| Notes | Add, edit and delete plain-text notes; module categories; search; validation and empty states; handles testing and improvements for the Notes module | Paul Chin |
+| Dashboard | Total, completed, pending and overdue tasks; completion rate; upcoming deadlines; optional simple visualisation; handles shared technical infrastructure, dependency management and Dashboard integration | Feng Kaiduo |
 | Agent | Optional study-support interface, independent of core functionality; retain only if lecturer-approved and explainable | Feng Kaiduo |
-
-**Additional technical responsibilities:** Zheng Chengchao handles shared task state, Tasks–Calendar integration and research synthesis. Feng Kaiduo handles shared technical infrastructure, dependency management and Dashboard integration. Paul Chin handles testing and improvements for the Notes module.
-
-The core prototype uses React and JavaScript, JSX, props, state, event handlers, controlled forms, list rendering, conditional rendering and CSS. State-based navigation is sufficient for CA1. Vite may be retained as the existing project’s development tool.
-
-Advanced Markdown editing, backlinks, configurable widgets, AI tool calling, model-provider management, image generation and plugin infrastructure are not required for the core scope. Existing advanced code should be reviewed jointly before removal or refactoring. Live AI integration is optional and requires separate justification, lecturer approval and appropriate handling of credentials and student data. No API key should be committed to GitHub.
-
-Backend implementation, database, authentication and deployment are deferred to CA2.
 
 ## 7. Component tree
 
@@ -83,7 +75,7 @@ App
 
 ### Folder structure
 
-This is a target architecture, not a description of the current repository. Retain the existing Vite entry point and agree on shared interfaces before changing files.
+This is a target architecture
 
 ```text
 C304/
