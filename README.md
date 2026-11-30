@@ -1,83 +1,194 @@
-# BiTo Study Workspace
+# BiTo — Study Workspace
 
-C304 Cloud App Development · CA1 Frontend Solution Proposal and Prototype
+C304 Cloud Application Development | CA1: Frontend Solution Proposal and Prototype | Republic Polytechnic
 
-## Problem and users
+## 1. Background and research
 
-A student preparing for a project review often has a deadline in one calendar, a checklist in a message and revision notes in a separate file. Moving the review date can leave the checklist out of date. BiTo gives students one browser workspace for planning study sessions, keeping related notes and checking progress. A task has one record, so changing its date or completion state updates every view that uses it.
+Polytechnic students need to organise their academic responsibilities independently while balancing coursework, projects and other commitments.
 
-## Run the prototype
+- **Local news [1]:** The Straits Times reports student experiences of academic overload, tight deadlines and late submissions, including an account from a Republic Polytechnic student.
+- **Local news [2]:** The Straits Times describes variable polytechnic timetables and the expectation that students take responsibility for their own learning.
+- **Academic research [3]:** A meta-analysis of 31 studies involving 13,506 participants found a positive association between time management and college students’ learning outcomes (r = 0.250). The results varied considerably across studies, so they should not be interpreted as proof that a particular application improves grades.
 
-Install Node.js 22.13 or later. Run these commands in the project folder.
+These findings motivate a tool for organising deadlines, allocating study time and monitoring workload. The need to consolidate notes and tasks in one workspace remains a design hypothesis that should be validated with students. No primary survey results are claimed.
 
-```sh
-npm ci
-npm start
-```
+## 2. Problem statement
 
-Open the local address printed by Vite. Use `npm test` for the regression suite, `npm run build` for a production build and `npm run preview` to serve that build locally.
+Polytechnic students may find it difficult to manage overlapping assignment deadlines and plan their study time around changing schedules. When they maintain tasks, schedules and notes separately, they may also need to update the same information in multiple places.
 
-The browser entry uses React DOM. Application files use JavaScript and JSX. Selected shared controls use React Native Web for their browser presentation. Vite runs and builds the prototype. Tasks, Calendar, Notes and Dashboard work without an account or a model key.
+How might we help polytechnic students organise their academic responsibilities and monitor their progress through a single, easy-to-use workspace?
 
-## Pages and navigation
+## 3. Target users
 
-| View | Student action | Result |
+The primary users are Singapore polytechnic students, particularly RP students managing multiple modules, assessments and independent study sessions. The secondary audience is other tertiary students with similar planning needs.
+
+## 4. Pain points and user needs
+
+| Pain point | User need | Application feature | Evidence |
+| --- | --- | --- | --- |
+| Overlapping deadlines and workload pressure | See upcoming work and prioritise it | Tasks, priority filters and overdue indicators | [1] |
+| Irregular schedules and independent learning | Plan study time around commitments | Calendar and study sessions | [2], [3] |
+| Difficulty keeping track of progress | See completed and outstanding work | Dashboard summary | Design inference from [1], [3] |
+| Tasks and dates maintained separately | Avoid duplicated updates | Shared task records across views | Design hypothesis; validate with users |
+| Notes organised separately | Find revision notes by module | Searchable Notes | Design hypothesis; validate with users |
+
+## 5. Solution
+
+BiTo is a browser-based study workspace that brings assignments, study schedules, revision notes and progress summaries together. Its core design uses a shared task list so that changes to deadlines and completion status are reflected across relevant views.
+
+A web application provides access through a browser without a dedicated installation. React supports reusable components, interactive forms and immediate updates. In CA2, a backend and authentication can support persistent, user-specific data.
+
+BiTo aims to support planning and organisation; it does not claim to prevent burnout or improve grades without evaluation.
+
+## 6. CA1 scope and features
+
+| View | Core CA1 features | Owner |
 | --- | --- | --- |
-| Tasks | Create a task with a title, due date, time and priority. Change its status or edit its details. | Validation keeps an incomplete form open. Saved changes update the list and the completion summary. |
-| Calendar | Choose a day and add a study session. On desktop, switch between month, week and day views. | The session uses the selected date and also appears in Tasks. Selecting an existing entry opens its task editor. |
-| Notes | Create a revision note, edit Markdown or open a link between notes. | The desktop file tree, reading view and backlinks use the saved notes. Markdown files can be imported and exported. |
-| Dashboard | Use **Customize** to add, edit, move or remove a card. | Statistics, countdowns, task lists, pie charts, bar charts and heatmaps update with the current workspace. |
-| Agent | Open Settings to select a provider and model, then ask a question. | An optional provider connection enables chat and supported image models. A model with tool calling can arrange dashboard cards. Reading task, calendar or note content requires the corresponding plugin. |
+| Tasks | Add, edit, delete and complete assignments; search; filter by module, priority and status; sort by deadline; show overdue and empty states | Zheng Chengchao |
+| Calendar | Monthly view, previous/next month, selected date, daily tasks, create study sessions, edit existing dated tasks | Zheng Chengchao |
+| Notes | Add, edit and delete plain-text notes; module categories; search; validation and empty states | Paul Chin |
+| Dashboard | Total, completed, pending and overdue tasks; completion rate; upcoming deadlines; optional simple visualisation | Feng Kaiduo |
+| Agent | Optional study-support interface, independent of core functionality; retain only if lecturer-approved and explainable | Feng Kaiduo |
 
-For a walkthrough, open **Calendar**, add a study session, then find it in **Tasks** and mark it complete. Open **Dashboard** and add a Statistic card using **Completed tasks**. Its value comes from the same task list. On desktop the five views share the top navigation and search. On narrow screens they share the bottom navigation.
+**Additional technical responsibilities:** Zheng Chengchao handles shared task state, Tasks–Calendar integration and research synthesis. Feng Kaiduo handles shared technical infrastructure, dependency management and Dashboard integration. Paul Chin handles testing and improvements for the Notes module.
 
-[Desktop tasks](docs/screenshots/desktop-tasks.png) · [Desktop dashboard](docs/screenshots/desktop-dashboard.png) · [Mobile calendar](docs/screenshots/mobile-calendar.png)
+The core prototype uses React and JavaScript, JSX, props, state, event handlers, controlled forms, list rendering, conditional rendering and CSS. State-based navigation is sufficient for CA1. Vite may be retained as the existing project’s development tool.
 
-## Page component tree
+Advanced Markdown editing, backlinks, configurable widgets, AI tool calling, model-provider management, image generation and plugin infrastructure are not required for the core scope. Existing advanced code should be reviewed jointly before removal or refactoring. Live AI integration is optional and requires separate justification, lecturer approval and appropriate handling of credentials and student data. No API key should be committed to GitHub.
+
+Backend implementation, database, authentication and deployment are deferred to CA2.
+
+## 7. Component tree
 
 ```text
 App
-└── StudyPlanner
-    ├── TabBar / DesktopSearch
-    ├── AssistantScreen
-    │   ├── AssistantChat
-    │   └── SettingsPanel → Models / Plugins / Agent Icons
-    ├── DesktopTasks or TasksScreen → task rows / completion summary
-    ├── CalendarScreen → MonthGrid / agenda / DesktopCalendar
-    ├── DesktopNotes or NotesScreen → note list / editor / reading view
-    ├── DesktopDashboard → CardForm / DashboardContent
-    └── EditorSurface → TaskEditor or TextEditor
+├── Navigation
+├── Tasks
+│   ├── TaskFilters
+│   ├── TaskForm
+│   └── TaskCard (repeated)
+├── Calendar
+│   ├── MonthGrid
+│   ├── DailyTasks
+│   └── TaskForm (reused)
+├── Notes
+│   ├── NoteForm
+│   └── NoteCard (repeated)
+├── Dashboard
+│   └── StatCard (repeated)
+└── Agent (optional)
 ```
 
-`StudyPlanner` passes the shared records and update callbacks to each view through props. `TaskEditor` holds its form draft in React state and validates it before applying the change. Lists render arrays of task or note objects. Conditional rendering handles empty lists, validation messages and desktop or narrow layouts.
+## 8. Technical structure
 
-## Data and CA2 design
+### Folder structure
 
-Each page load starts with six fictional study tasks and three linked notes. Dates are relative to the current day, so the sample includes a missed deadline, work due today and work planned for next week. Tasks, notes, drafts, dashboard layout, model settings and interface preferences live in memory for the current visit. Switching views keeps those changes. Refreshing resets the workspace to its sample data and settings to their defaults. Use **Export Markdown** to download a copy of notes.
+This is a target architecture, not a description of the current repository. Retain the existing Vite entry point and agree on shared interfaces before changing files.
 
-| Planned entity | Fields and relationships |
+```text
+C304/
+├── App.jsx                 # Shared state, callbacks and active view
+├── index.html
+├── vite.config.js
+├── package.json
+├── package-lock.json
+├── public/
+├── assets/
+├── src/
+│   ├── components/
+│   │   ├── Navigation.jsx
+│   │   ├── TaskCard.jsx
+│   │   ├── TaskForm.jsx
+│   │   ├── TaskFilters.jsx
+│   │   ├── MonthGrid.jsx
+│   │   ├── DailyTasks.jsx
+│   │   ├── NoteCard.jsx
+│   │   ├── NoteForm.jsx
+│   │   └── StatCard.jsx
+│   ├── pages/
+│   │   ├── Tasks.jsx
+│   │   ├── Calendar.jsx
+│   │   ├── Notes.jsx
+│   │   ├── Dashboard.jsx
+│   │   └── Agent.jsx       # Optional; isolate existing advanced code
+│   ├── data.js
+│   └── styles.css
+├── docs/
+│   └── screenshots/
+└── README.md
+```
+
+### State and data flow
+
+`App` owns the shared tasks and notes arrays. Tasks and Calendar receive task records and update callbacks through props. Dashboard derives statistics from the same tasks array instead of storing duplicate counts. Notes receives notes and update callbacks. Individual forms manage their draft inputs using `useState()`.
+
+- `map()` renders lists and updates matching records immutably.
+- `filter()` searches, filters and removes records.
+- `reduce()` may calculate summary values where useful.
+- Conditional rendering displays selected views, validation messages and empty states.
+- Controlled inputs use `value` and `onChange`; form submission uses `onSubmit` and `preventDefault()`.
+
+## 9. Mock data and CA2 entities
+
+CA1 uses fictional local data, held in React state. Changes persist while navigating but are not guaranteed to survive a page refresh. Use a shared schema agreed by all members. A study session is a task with a different `type`, not a duplicate calendar record.
+
+```javascript
+const tasks = [
+  {
+    id: 1,
+    title: "Complete C304 CA1 prototype",
+    module: "C304",
+    type: "assignment",
+    dueDate: "2026-12-07",
+    time: "08:00",
+    priority: "high",
+    completed: false,
+    description: "Review requirements and test the frontend."
+  }
+];
+
+const notes = [
+  {
+    id: 1,
+    title: "React state revision",
+    module: "C304",
+    content: "State changes trigger component re-rendering.",
+    updatedAt: "2026-11-30"
+  }
+];
+```
+
+| Planned entity | Main fields and relationships |
 | --- | --- |
-| Workspace and membership | A workspace ID identifies a student's collection. Membership associates an authenticated user with that workspace in CA2. |
-| Task | ID, workspace ID, title, description, local due date and time, status, priority and tags. Dates drive Calendar and the dashboard deadline cards. |
-| Note | ID, workspace ID, title or vault path, Markdown content and update time. Note links and backlinks are derived from the content. |
-| Dashboard card | ID, workspace ID, component type, title, width, order and validated card settings. Cards reference a metric or filter rather than copying a task list. |
+| User | id, name, email, password hash (CA2 only) |
+| Workspace | id, userId, name; belongs to a user |
+| Task | id, workspaceId, title, module, type, dueDate, time, priority, completed, description |
+| Note | id, workspaceId, title, module, content, updatedAt |
 
-The following endpoints are proposed for the Node.js backend in CA2. CA1 reads and updates the in-memory workspace.
+Dashboard metrics are derived from tasks rather than stored as separate records. The schema above defines the target data model for CA1 and CA2.
 
-| Method | Path | Purpose | Expected input and output |
+## 10. Planned CA2 API endpoints
+
+All workspace endpoints will require authentication and ownership checks in CA2. Backend endpoint implementation is reserved for CA2.
+
+| Method | Path | Purpose | Expected data |
 | --- | --- | --- | --- |
-| GET | `/api/workspaces/:wid/tasks` | Load the task list or one day of the calendar. | Optional date and status filters. Returns an array of task records. |
-| POST | `/api/workspaces/:wid/tasks` | Add a study task. | Title, date, time, status, priority, description and tags. Returns the saved task with its ID. |
-| PATCH / DELETE | `/api/workspaces/:wid/tasks/:id` | Reschedule, complete or remove a task. | PATCH accepts changed fields and a revision and returns the updated task. DELETE takes the ID and returns an empty success response. |
-| GET / POST | `/api/workspaces/:wid/notes` | List notes or create a note. | GET returns note records. POST accepts a title and Markdown body and returns the new record. |
-| PATCH / DELETE | `/api/workspaces/:wid/notes/:id` | Edit or remove a note. | PATCH accepts title or body changes and a revision and returns the saved note. DELETE returns an empty success response. |
-| GET | `/api/workspaces/:wid/dashboard` | Load the dashboard layout. | Returns the ordered array of configured cards and a revision. |
-| POST | `/api/workspaces/:wid/dashboard/actions` | Apply one layout change. | An add, update, move or remove action with its card settings and revision. Returns the committed layout. |
+| POST | `/api/auth/register` | Register user | Name, email, password → user summary |
+| POST | `/api/auth/login` | Authenticate user | Email, password → authenticated session |
+| GET | `/api/workspaces` | Load user's workspaces | Array of workspace summaries |
+| GET | `/api/workspaces/:wid/tasks` | Retrieve tasks for list/calendar/dashboard | Optional date/status filters → task array |
+| POST | `/api/workspaces/:wid/tasks` | Create assignment or study session | Task fields excluding ID → saved task |
+| PATCH | `/api/workspaces/:wid/tasks/:id` | Edit, reschedule or complete task | Changed fields → updated task |
+| DELETE | `/api/workspaces/:wid/tasks/:id` | Delete task | Record ID → 204 response |
+| GET | `/api/workspaces/:wid/notes` | Retrieve notes | Optional module/search filters → note array |
+| POST | `/api/workspaces/:wid/notes` | Create note | Title, module, content → saved note |
+| PATCH | `/api/workspaces/:wid/notes/:id` | Update note | Changed fields → updated note |
+| DELETE | `/api/workspaces/:wid/notes/:id` | Delete note | Record ID → 204 response |
 
-CA2 should validate membership, task and card fields on the server. A stale revision should return a conflict so that editing a task in one browser does not silently replace changes made in another.
+## References
 
-## Project provenance
+[1] Satria, A. S. (2024, July 26). [Picking yourself up after burning out](https://www.straitstimes.com/singapore/picking-yourself-up-after-burning-out). *The Straits Times*.
 
-This prototype adapts the existing BiTo study workspace into a standalone React DOM project. OpenAI Codex assisted with the JavaScript migration, browser adapters, fictional study data and regression verification. Individual student contributions can be traced through each member’s own changes and code explanation.
+[2] Wong, C. (2025, January 10). [Poly survival guide: 5 things every freshman should know](https://www.straitstimes.com/singapore/poly-survival-guide-5-things-every-freshman-should-know). *The Straits Times*.
 
-[C304 project repository](https://github.com/frankrainrp/C304) · [Contributor history](https://github.com/frankrainrp/C304/graphs/contributors)
+[3] Liu, B., Ma, P., & Jia, F. (2026, March 26). [Systematic review and meta-analysis of the impact of time management on college students’ learning outcomes](https://doi.org/10.3389/fpsyg.2026.1700298). *Frontiers in Psychology, 17*, 1700298.
