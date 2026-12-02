@@ -157,14 +157,6 @@ export function TaskForm({ initialTask, onSave, onCancel }) {
     >
       <div className="form-header">
         <h2>{formTitle}</h2>
-
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          onClick={onCancel}
-        >
-          Cancel
-        </button>
       </div>
 
       {errorFields.length > 0 && (
