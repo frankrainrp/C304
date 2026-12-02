@@ -1,6 +1,6 @@
 import { formatDisplayDate, isOverdue } from '../../utils/dateUtils.js';
 import { computeDashboardStats } from '../../utils/taskUtils.js';
-import { StatCard } from './StatCard.jsx';
+import { StatCard } from './StatCard.js';
 
 /**
  * Dashboard view: derives progress statistics and upcoming deadlines directly from shared state.

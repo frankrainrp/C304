@@ -3,7 +3,7 @@
  * Mounts the root <App /> component into the #root DOM element defined in public/index.html.
  */
 import { createRoot } from 'react-dom/client';
-import App from './App.jsx';
+import App from './App.js';
 import './index.css';
 
 const root = createRoot(document.getElementById('root'));

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { moveMonth } from '../../utils/dateUtils.js';
 import { sortTasksByDeadline } from '../../utils/taskUtils.js';
-import { TaskForm } from '../tasks/TaskForm.jsx';
-import { DailyTasks } from './DailyTasks.jsx';
-import { MonthGrid } from './MonthGrid.jsx';
+import { TaskForm } from '../tasks/TaskForm.js';
+import { DailyTasks } from './DailyTasks.js';
+import { MonthGrid } from './MonthGrid.js';
 
 /**
  * Calendar view: monthly grid, date selection, daily agenda, and study session scheduling.
