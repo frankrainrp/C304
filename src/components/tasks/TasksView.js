@@ -5,6 +5,7 @@ import { filterTasks, sortTasksByDeadline } from '../../utils/taskUtils.js';
 import { TaskList } from "./TaskList.js";
 import { TaskFilters } from './TaskFilters.js';
 import { TaskForm } from './TaskForm.js';
+import { TaskSummary } from "./TaskSummary.js";
 
 const DEFAULT_FILTERS = {
   search: '',
@@ -39,11 +40,6 @@ export function TasksView({ tasks, todayKey, onAddTask, onUpdateTask, onDeleteTa
     overdue: tasks.filter((t) => isOverdue(t, todayKey)).length,
     completed: tasks.filter((t) => t.completed).length,
   };
-
-  const overallPercent = counts.all === 0 ? 0 : Math.round((counts.completed / counts.all) * 100);
-  const todayTasks = tasks.filter((t) => t.dueDate === todayKey);
-  const todayDone = todayTasks.filter((t) => t.completed).length;
-  const todayPercent = todayTasks.length === 0 ? 0 : Math.round((todayDone / todayTasks.length) * 100);
 
   const hasActiveFilters =
     filters.search.trim() !== '' ||
@@ -124,27 +120,10 @@ export function TasksView({ tasks, todayKey, onAddTask, onUpdateTask, onDeleteTa
             })}
           </div>
         </div>
-
-        <div className="rail-section">
-          <p className="rail-heading">Task summary</p>
-          <p className="rail-big-percent">{overallPercent}%</p>
-          <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${overallPercent}%` }} />
-          </div>
-          <p className="rail-tally">
-            {counts.completed} of {counts.all} completed
-          </p>
-        </div>
-
-        <div className="rail-section">
-          <p className="rail-heading">Today’s progress</p>
-          <p className="rail-today-text">
-            {todayDone} of {todayTasks.length} done ({todayPercent}%)
-          </p>
-          <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${todayPercent}%` }} />
-          </div>
-        </div>
+        <TaskSummary
+          tasks={tasks}
+          todayKey={todayKey}
+        />
       </aside>
 
       {/* Right main column: header, module chips, form, filters, and task list */}
