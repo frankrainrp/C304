@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { CalendarView } from './components/calendar/CalendarView.jsx';
-import { DashboardView } from './components/dashboard/DashboardView.jsx';
-import { Navigation } from './components/Navigation.jsx';
-import { NotesView } from './components/notes/NotesView.jsx';
-import { TasksView } from './components/tasks/TasksView.jsx';
+import { CalendarView } from './components/calendar/CalendarView.js';
+import { DashboardView } from './components/dashboard/DashboardView.js';
+import { Navigation } from './components/Navigation.js';
+import { NotesView } from './components/notes/NotesView.js';
+import { TasksView } from './components/tasks/TasksView.js';
 import { createInitialNotes, createInitialTasks } from './data/mockData.js';
 import { getTodayKey } from './utils/dateUtils.js';
 

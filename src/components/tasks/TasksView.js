@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { MODULES } from '../../data/mockData.js';
 import { formatDisplayDate, isOverdue } from '../../utils/dateUtils.js';
 import { filterTasks, sortTasksByDeadline } from '../../utils/taskUtils.js';
-import { TaskCard } from './TaskCard.jsx';
-import { TaskFilters } from './TaskFilters.jsx';
-import { TaskForm } from './TaskForm.jsx';
+import { TaskCard } from './TaskCard.js';
+import { TaskFilters } from './TaskFilters.js';
+import { TaskForm } from './TaskForm.js';
 
 const DEFAULT_FILTERS = {
   search: '',

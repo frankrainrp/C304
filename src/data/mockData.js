@@ -128,7 +128,7 @@ export function createInitialNotes(todayKey) {
       title: 'React state & lifting props revision',
       module: 'C304',
       content:
-        'Keep shared state (tasks and notes) in App.jsx so Tasks, Calendar, Notes, and Dashboard stay synchronised.\n\nUse map() for immutable updates and filter() for search and deletion.',
+        'Keep shared state (tasks and notes) in App.js so Tasks, Calendar, Notes, and Dashboard stay synchronised.\n\nUse map() for immutable updates and filter() for search and deletion.',
       updatedAt: todayKey,
     },
     {

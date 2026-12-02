@@ -106,7 +106,7 @@ C304/
 ├── src/
 │   ├── index.js                    # CRA JavaScript entry point
 │   ├── index.css                   # Responsive BiTo styles and typography
-│   ├── App.jsx                     # Shared tasks/notes state, callbacks and view switching
+│   ├── App.js                      # Shared tasks/notes state, callbacks and view switching
 │   ├── assets/
 │   │   └── fonts/                  # LarkeNeue fonts and notice
 │   ├── data/
@@ -115,23 +115,23 @@ C304/
 │   │   ├── dateUtils.js            # Date keys, calendar grid and overdue helpers
 │   │   └── taskUtils.js            # Sorting, filtering, validation and dashboard stats
 │   └── components/
-│       ├── Navigation.jsx          # Top header bar and view tabs
+│       ├── Navigation.js           # Top header bar and view tabs
 │       ├── tasks/
-│       │   ├── TasksView.jsx       # Tasks page, filters, list and empty states
-│       │   ├── TaskFilters.jsx     # Search, module, priority and status filters
-│       │   ├── TaskForm.jsx        # Reusable task/study session form with validation
-│       │   └── TaskCard.jsx        # Task item row with completion and delete confirmation
+│       │   ├── TasksView.js        # Tasks page, filters, list and empty states
+│       │   ├── TaskFilters.js      # Search, module, priority and status filters
+│       │   ├── TaskForm.js         # Reusable task/study session form with validation
+│       │   └── TaskCard.js         # Task item row with completion and delete confirmation
 │       ├── calendar/
-│       │   ├── CalendarView.jsx    # Monthly calendar and daily schedule coordinator
-│       │   ├── MonthGrid.jsx       # Interactive monthly date grid
-│       │   └── DailyTasks.jsx      # Selected-day agenda panel
+│       │   ├── CalendarView.js     # Monthly calendar and daily schedule coordinator
+│       │   ├── MonthGrid.js        # Interactive monthly date grid
+│       │   └── DailyTasks.js       # Selected-day agenda panel
 │       ├── notes/
-│       │   ├── NotesView.jsx       # Notes page, search, module filter and grid
-│       │   ├── NoteForm.jsx        # Plain-text note form with validation
-│       │   └── NoteCard.jsx        # Module note card with edit/delete actions
+│       │   ├── NotesView.js        # Notes page, search, module filter and grid
+│       │   ├── NoteForm.js         # Plain-text note form with validation
+│       │   └── NoteCard.js         # Module note card with edit/delete actions
 │       └── dashboard/
-│           ├── DashboardView.jsx   # Completion progress, module bars and upcoming deadlines
-│           └── StatCard.jsx        # Reusable summary metric card
+│           ├── DashboardView.js    # Completion progress, module bars and upcoming deadlines
+│           └── StatCard.js         # Reusable summary metric card
 ├── tests/                          # Node unit tests for dates, tasks and mock data
 ├── docs/
 │   └── screenshots/
@@ -139,7 +139,7 @@ C304/
 └── README.md
 ```
 
-`public/index.html` supplies the root HTML element. CRA injects the generated scripts, which start from `src/index.js`; that entry renders `src/App.jsx` with React's `createRoot()` API.
+`public/index.html` supplies the root HTML element. CRA injects the generated scripts, which start from `src/index.js`; that entry renders `src/App.js` with React's `createRoot()` API.
 
 ### State and data flow
 

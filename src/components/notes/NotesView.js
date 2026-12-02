@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MODULES } from '../../data/mockData.js';
-import { NoteCard } from './NoteCard.jsx';
-import { NoteForm } from './NoteForm.jsx';
+import { NoteCard } from './NoteCard.js';
+import { NoteForm } from './NoteForm.js';
 
 /**
  * Notes view: plain-text revision notes organised by module with search and CRUD.
