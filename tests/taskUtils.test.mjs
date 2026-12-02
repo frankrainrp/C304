@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { computeDashboardStats } from '../src/utils/dashboardUtils.js';
+import { validateNote } from '../src/utils/noteUtils.js';
 import {
-  computeDashboardStats,
   filterTasks,
   sortTasksByDeadline,
-  validateNote,
   validateTask,
 } from '../src/utils/taskUtils.js';
 
@@ -88,7 +88,7 @@ test('filterTasks supports search, module, priority, and status including overdu
   );
 });
 
-test('validateTask and validateNote enforce required fields and valid schedules', () => {
+test('validateTask enforces required fields and valid schedules', () => {
   const invalidStudy = validateTask({ title: '', type: 'study', dueDate: '', time: '14:00' });
   assert.ok(invalidStudy.title);
   assert.ok(invalidStudy.dueDate);
@@ -101,6 +101,9 @@ test('validateTask and validateNote enforce required fields and valid schedules'
     time: '08:00',
   });
   assert.deepEqual(validAssignment, {});
+});
+
+test('validateNote keeps the existing required title and content rules', () => {
 
   assert.deepEqual(validateNote({ title: 'Summary', content: 'Key points' }), {});
   assert.ok(validateNote({ title: '', content: '' }).title);

@@ -1,5 +1,5 @@
 import { formatDisplayDate, isOverdue } from '../../utils/dateUtils.js';
-import { computeDashboardStats } from '../../utils/taskUtils.js';
+import { computeDashboardStats } from '../../utils/dashboardUtils.js';
 import { StatCard } from './StatCard.js';
 
 /**

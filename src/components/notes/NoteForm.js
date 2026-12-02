@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MODULES } from '../../data/mockData.js';
-import { validateNote } from '../../utils/taskUtils.js';
+import { validateNote } from '../../utils/noteUtils.js';
 
 /**
  * Controlled form for creating or editing a plain-text revision note.
