@@ -1,7 +1,7 @@
 /**
- * Top navigation bar switching between the four core workspace views.
+ * Top navigation bar switching between the four core workspace views and global search.
  * Owner: Feng Kaiduo
- * Props: { activeView, onSelectView, activeCount }
+ * Props: { activeView, onSelectView, activeCount, onOpenSearch }
  */
 const NAV_ITEMS = [
   { id: 'tasks', label: 'Tasks' },
@@ -10,7 +10,7 @@ const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard' },
 ];
 
-export function Navigation({ activeView, onSelectView, activeCount }) {
+export function Navigation({ activeView, onSelectView, activeCount, onOpenSearch }) {
   return (
     <header className="top-nav">
       <div className="top-nav-inner">
@@ -47,6 +47,17 @@ export function Navigation({ activeView, onSelectView, activeCount }) {
               </button>
             );
           })}
+
+          {onOpenSearch && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm nav-search-btn"
+              onClick={onOpenSearch}
+              aria-label="Search workspace"
+            >
+              Search (Ctrl+K)
+            </button>
+          )}
         </nav>
       </div>
     </header>
