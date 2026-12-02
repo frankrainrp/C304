@@ -478,6 +478,25 @@ textarea:focus {
   font-weight: 600;
 }
 
+.field-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.character-count {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+.form-field input:disabled {
+  background-color: var(--bg-page);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
 .form-actions {
   margin-top: 16px;
   display: flex;
@@ -585,8 +604,8 @@ textarea:focus {
 }
 
 .badge-today {
-  background: var(--accent);
-  color: #ffffff;
+  background: #fff4dc;
+  color: #946200;
 }
 
 .task-desc {
@@ -612,6 +631,14 @@ textarea:focus {
   display: flex;
   gap: 6px;
   flex-shrink: 0;
+}
+
+.delete-message {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--danger);
+  flex-basis: 100%;
 }
 
 /* Empty states */
@@ -1096,16 +1123,4 @@ textarea:focus {
   .task-actions {
     align-self: flex-end;
   }
-}
-.badge-today {
-  background: #fff4dc;
-  color: #946200;
-}
-
-.delete-message {
-  margin: 0;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--danger);
-  flex-basis: 100%;
 }
