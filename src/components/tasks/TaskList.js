@@ -4,6 +4,7 @@ export function TaskList({
   tasks,
   visibleTasks,
   todayKey,
+  currentTime,
   onToggle,
   onEdit,
   onDelete,
@@ -37,7 +38,7 @@ export function TaskList({
         <div className="card empty-state">
           <h2>No matching tasks</h2>
           <p>
-            No tasks match your current view or filter selection.
+            No tasks match your search and filter selection. Try changing a filter or show all tasks.
           </p>
 
           <button
@@ -55,6 +56,7 @@ export function TaskList({
               key={task.id}
               task={task}
               todayKey={todayKey}
+              currentTime={currentTime}
               onToggle={onToggle}
               onEdit={onEdit}
               onDelete={onDelete}

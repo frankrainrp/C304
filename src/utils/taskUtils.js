@@ -4,7 +4,7 @@
  * Task utility maintenance responsibility: Zheng Chengchao
  */
 import { MODULES, PRIORITIES, TASK_TYPES } from '../data/mockData.js';
-import { isOverdue, isValidDateKey, isValidTime } from './dateUtils.js';
+import { getTaskDeadlineStatus, isValidDateKey, isValidTime } from './dateUtils.js';
 
 const PRIORITY_RANK = { high: 0, med: 1, low: 2 };
 
@@ -13,7 +13,7 @@ export const TASK_DESCRIPTION_MAX_LENGTH = 500;
 
 /**
  * Returns a new sorted array without mutating the input:
- * 1. Pending tasks before completed tasks
+ * 1. Active tasks before completed tasks
  * 2. Earlier due dates first (undated tasks placed last)
  * 3. Earlier times first
  * 4. Higher priority first, then alphabetical by title
@@ -37,9 +37,32 @@ export function sortTasksByDeadline(tasks) {
 }
 
 /**
+ * Returns a new sorted array using the selected Tasks view order.
+ */
+export function sortTasks(tasks, sortBy = 'deadline') {
+  if (sortBy === 'priority') {
+    return [...tasks].sort((a, b) => {
+      const priorityCompare = (PRIORITY_RANK[a.priority] ?? 3) - (PRIORITY_RANK[b.priority] ?? 3);
+      if (priorityCompare !== 0) return priorityCompare;
+      return a.title.localeCompare(b.title);
+    });
+  }
+
+  if (sortBy === 'title-asc') {
+    return [...tasks].sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  if (sortBy === 'title-desc') {
+    return [...tasks].sort((a, b) => b.title.localeCompare(a.title));
+  }
+
+  return sortTasksByDeadline(tasks);
+}
+
+/**
  * Filters tasks by search text, module, priority, and completion/overdue status.
  */
-export function filterTasks(tasks, filters, todayKey) {
+export function filterTasks(tasks, filters, todayKey, currentTime) {
   const query = (filters.search || '').trim().toLowerCase();
 
   return tasks.filter((task) => {
@@ -49,23 +72,47 @@ export function filterTasks(tasks, filters, todayKey) {
     if (filters.priority && filters.priority !== 'all' && task.priority !== filters.priority) {
       return false;
     }
-    if (filters.status === 'pending' && task.completed) {
+    const status = getTaskDeadlineStatus(task, todayKey, currentTime);
+
+    if (filters.status === 'active' && status === 'completed') {
       return false;
     }
-    if (filters.status === 'completed' && !task.completed) {
-      return false;
-    }
-    if (filters.status === 'overdue' && !isOverdue(task, todayKey)) {
+    if (filters.status !== 'all' && filters.status !== 'active' && filters.status !== status) {
       return false;
     }
     if (query) {
-      const haystack = `${task.title} ${task.module} ${task.description}`.toLowerCase();
+      const haystack = `${task.title || ''} ${task.module || ''} ${task.description || ''}`.toLowerCase();
       if (!haystack.includes(query)) {
         return false;
       }
     }
     return true;
   });
+}
+
+/**
+ * Derives sidebar counts from the same status calculation used by filters and cards.
+ */
+export function getTaskStatusCounts(tasks, todayKey, currentTime) {
+  return tasks.reduce(
+    (counts, task) => {
+      const status = getTaskDeadlineStatus(task, todayKey, currentTime);
+      counts.all += 1;
+
+      if (status === 'completed') {
+        counts.completed += 1;
+      } else {
+        counts.active += 1;
+
+        if (status === 'pending') counts.pending += 1;
+        if (status === 'dueToday') counts.dueToday += 1;
+        if (status === 'overdue') counts.overdue += 1;
+      }
+
+      return counts;
+    },
+    { all: 0, active: 0, pending: 0, dueToday: 0, overdue: 0, completed: 0 }
+  );
 }
 
 /**

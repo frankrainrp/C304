@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MODULES } from '../../data/mockData.js';
-import { formatDisplayDate, isOverdue } from '../../utils/dateUtils.js';
-import { filterTasks, sortTasksByDeadline } from '../../utils/taskUtils.js';
+import { formatDisplayDate, getCurrentTimeKey } from '../../utils/dateUtils.js';
+import { filterTasks, getTaskStatusCounts, sortTasks } from '../../utils/taskUtils.js';
 import { TaskList } from "./TaskList.js";
 import { TaskFilters } from './TaskFilters.js';
 import { TaskForm } from './TaskForm.js';
@@ -11,11 +11,14 @@ const DEFAULT_FILTERS = {
   search: '',
   module: 'all',
   priority: 'all',
-  status: 'all',
+  status: 'active',
+  sortBy: 'deadline',
 };
 
 const RAIL_VIEWS = [
-  { id: 'pending', label: 'Active' },
+  { id: 'active', label: 'Active' },
+  { id: 'pending', label: 'Pending' },
+  { id: 'dueToday', label: 'Due today' },
   { id: 'overdue', label: 'Overdue' },
   { id: 'all', label: 'All tasks' },
   { id: 'completed', label: 'Completed' },
@@ -27,28 +30,26 @@ const RAIL_VIEWS = [
  * Props: { tasks, todayKey, onAddTask, onUpdateTask, onDeleteTask, onToggleTask }
  */
 export function TasksView({ tasks, todayKey, onAddTask, onUpdateTask, onDeleteTask, onToggleTask }) {
-  // Default to showing active (pending) tasks so students immediately focus on upcoming work.
-  const [filters, setFilters] = useState({ ...DEFAULT_FILTERS, status: 'pending' });
+  // Default to all incomplete tasks, sorted by deadline.
+  const [filters, setFilters] = useState({ ...DEFAULT_FILTERS });
   const [editingTask, setEditingTask] = useState(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const currentTime = getCurrentTimeKey();
 
-  // Compute live counts for the sidebar view buttons and progress bars.
-  const counts = {
-    all: tasks.length,
-    pending: tasks.filter((t) => !t.completed).length,
-    overdue: tasks.filter((t) => isOverdue(t, todayKey)).length,
-    completed: tasks.filter((t) => t.completed).length,
-  };
+  // Derive live sidebar counts from the shared status utility.
+  const counts = getTaskStatusCounts(tasks, todayKey, currentTime);
 
   const hasActiveFilters =
     filters.search.trim() !== '' ||
     filters.module !== 'all' ||
     filters.priority !== 'all' ||
-    filters.status !== 'pending';
+    filters.status !== 'active' ||
+    filters.sortBy !== 'deadline';
 
-  // Apply filter predicates first, then sort matching tasks by deadline and priority.
-  const visibleTasks = sortTasksByDeadline(filterTasks(tasks, filters, todayKey));
+  // Apply combined filters first, then sort a copied array using the selected order.
+  const filteredTasks = filterTasks(tasks, filters, todayKey, currentTime);
+  const visibleTasks = sortTasks(filteredTasks, filters.sortBy);
 
   function handleSaveTask(draft) {
     if (editingTask) {
@@ -86,6 +87,10 @@ export function TasksView({ tasks, todayKey, onAddTask, onUpdateTask, onDeleteTa
       ...DEFAULT_FILTERS,
       status: "all"
     });
+  }
+
+  function handleResetFilters() {
+    setFilters({ ...DEFAULT_FILTERS });
   }
 
   const activeTitle = RAIL_VIEWS.find((v) => v.id === filters.status)?.label ?? 'Tasks';
@@ -198,12 +203,7 @@ export function TasksView({ tasks, todayKey, onAddTask, onUpdateTask, onDeleteTa
         <TaskFilters
           filters={filters}
           onChange={setFilters}
-          onReset={() =>
-            setFilters({
-              ...DEFAULT_FILTERS,
-              status: "pending"
-            })
-          }
+          onReset={handleResetFilters}
           hasActiveFilters={hasActiveFilters}
         />
 
@@ -211,6 +211,7 @@ export function TasksView({ tasks, todayKey, onAddTask, onUpdateTask, onDeleteTa
           tasks={tasks}
           visibleTasks={visibleTasks}
           todayKey={todayKey}
+          currentTime={currentTime}
           onToggle={onToggleTask}
           onEdit={handleEditTask}
           onDelete={handleDelete}

@@ -4,6 +4,8 @@ import { computeDashboardStats } from '../src/utils/dashboardUtils.js';
 import { validateNote } from '../src/utils/noteUtils.js';
 import {
   filterTasks,
+  getTaskStatusCounts,
+  sortTasks,
   sortTasksByDeadline,
   validateTask,
 } from '../src/utils/taskUtils.js';
@@ -60,32 +62,81 @@ test('sortTasksByDeadline orders pending dated tasks before undated and complete
   assert.deepEqual(ordered, ['1', '3', '4', '2']);
 });
 
-test('filterTasks supports search, module, priority, and status including overdue', () => {
+test('filterTasks searches title, module, and description without case or surrounding-space differences', () => {
   const today = '2026-12-02';
   assert.deepEqual(
-    filterTasks(sampleTasks, { search: 'props', module: 'all', priority: 'all', status: 'all' }, today).map(
+    filterTasks(sampleTasks, { search: '  PROPS  ', module: 'all', priority: 'all', status: 'all' }, today, '13:00').map(
       (t) => t.id
     ),
     ['3']
   );
   assert.deepEqual(
-    filterTasks(sampleTasks, { search: '', module: 'C304', priority: 'all', status: 'pending' }, today).map(
+    filterTasks(sampleTasks, { search: 'c304', module: 'all', priority: 'all', status: 'all' }, today, '13:00').map(
       (t) => t.id
     ),
+    ['2', '3']
+  );
+  assert.deepEqual(
+    filterTasks(sampleTasks, { search: 'SPRINT NOTES', module: 'all', priority: 'all', status: 'all' }, today, '13:00').map(
+      (t) => t.id
+    ),
+    ['1']
+  );
+});
+
+test('filterTasks combines search, module, priority, and status', () => {
+  const filters = { search: 'props', module: 'C304', priority: 'low', status: 'dueToday' };
+
+  assert.deepEqual(
+    filterTasks(sampleTasks, filters, '2026-12-02', '13:00').map((task) => task.id),
+    ['3']
+  );
+});
+
+test('Active includes every incomplete task while Pending excludes due-today and overdue tasks', () => {
+  const baseFilters = { search: '', module: 'all', priority: 'all' };
+
+  assert.deepEqual(
+    filterTasks(sampleTasks, { ...baseFilters, status: 'active' }, '2026-12-02', '13:00').map((task) => task.id),
+    ['1', '3', '4']
+  );
+  assert.deepEqual(
+    filterTasks(sampleTasks, { ...baseFilters, status: 'pending' }, '2026-12-02', '13:00').map((task) => task.id),
+    ['4']
+  );
+  assert.deepEqual(
+    filterTasks(sampleTasks, { ...baseFilters, status: 'dueToday' }, '2026-12-02', '13:00').map((task) => task.id),
     ['3']
   );
   assert.deepEqual(
-    filterTasks(sampleTasks, { search: '', module: 'all', priority: 'all', status: 'overdue' }, today).map(
-      (t) => t.id
-    ),
-    ['1']
+    filterTasks(sampleTasks, { ...baseFilters, status: 'overdue' }, '2026-12-02', '15:00').map((task) => task.id),
+    ['1', '3']
   );
   assert.deepEqual(
-    filterTasks(sampleTasks, { search: '', module: 'all', priority: 'high', status: 'all' }, today).map(
-      (t) => t.id
-    ),
-    ['1']
+    filterTasks(sampleTasks, { ...baseFilters, status: 'completed' }, '2026-12-02', '15:00').map((task) => task.id),
+    ['2']
   );
+});
+
+test('getTaskStatusCounts uses the same status definitions as filtering', () => {
+  assert.deepEqual(getTaskStatusCounts(sampleTasks, '2026-12-02', '13:00'), {
+    all: 4,
+    active: 3,
+    pending: 1,
+    dueToday: 1,
+    overdue: 1,
+    completed: 1,
+  });
+});
+
+test('sortTasks supports all selected orders without mutating the original array', () => {
+  const originalOrder = sampleTasks.map((task) => task.id);
+
+  assert.deepEqual(sortTasks(sampleTasks, 'deadline').map((task) => task.id), ['1', '3', '4', '2']);
+  assert.deepEqual(sortTasks(sampleTasks, 'priority').map((task) => task.id), ['1', '2', '4', '3']);
+  assert.deepEqual(sortTasks(sampleTasks, 'title-asc').map((task) => task.id), ['2', '1', '3', '4']);
+  assert.deepEqual(sortTasks(sampleTasks, 'title-desc').map((task) => task.id), ['4', '3', '1', '2']);
+  assert.deepEqual(sampleTasks.map((task) => task.id), originalOrder);
 });
 
 function validTask(overrides = {}) {

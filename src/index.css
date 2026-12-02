@@ -409,6 +409,10 @@ body {
   flex: 1 1 220px;
 }
 
+.filter-sort {
+  min-width: 155px;
+}
+
 .filter-field label,
 .form-field label {
   font-size: 0.75rem;
