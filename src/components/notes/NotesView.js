@@ -178,17 +178,7 @@ export function NotesView({ notes, todayKey, onAddNote, onUpdateNote, onDeleteNo
       ) : visibleNotes.length === 0 ? (
         <div className="card empty-state">
           <h2>No matching notes</h2>
-          <p>Try another keyword or clear your module filter.</p>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => {
-              setSearch('');
-              setModuleFilter('all');
-            }}
-          >
-            Reset filters
-          </button>
+          <p>Try another keyword or use Reset filters above.</p>
         </div>
       ) : (
         <div className="notes-grid">
