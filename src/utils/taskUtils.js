@@ -3,9 +3,13 @@
  * Original shared utility collection: Feng Kaiduo
  * Task utility maintenance responsibility: Zheng Chengchao
  */
+import { MODULES, PRIORITIES, TASK_TYPES } from '../data/mockData.js';
 import { isOverdue, isValidDateKey, isValidTime } from './dateUtils.js';
 
 const PRIORITY_RANK = { high: 0, med: 1, low: 2 };
+
+export const TASK_TITLE_MAX_LENGTH = 100;
+export const TASK_DESCRIPTION_MAX_LENGTH = 500;
 
 /**
  * Returns a new sorted array without mutating the input:
@@ -70,13 +74,33 @@ export function filterTasks(tasks, filters, todayKey) {
  */
 export function validateTask(draft) {
   const errors = {};
-  const title = (draft.title || '').trim();
-  const dueDate = (draft.dueDate || '').trim();
-  const time = (draft.time || '').trim();
+  const title = String(draft.title || '');
+  const description = String(draft.description || '');
+  const dueDate = String(draft.dueDate || '').trim();
+  const time = String(draft.time || '').trim();
 
-  if (!title) {
+  if (!title.trim()) {
     errors.title = 'Enter a task title.';
+  } else if (title.length > TASK_TITLE_MAX_LENGTH) {
+    errors.title = `Keep the title within ${TASK_TITLE_MAX_LENGTH} characters.`;
   }
+
+  if (description.length > TASK_DESCRIPTION_MAX_LENGTH) {
+    errors.description = `Keep the description within ${TASK_DESCRIPTION_MAX_LENGTH} characters.`;
+  }
+
+  if (!MODULES.includes(draft.module)) {
+    errors.module = 'Select a valid module.';
+  }
+
+  if (!Object.keys(PRIORITIES).includes(draft.priority)) {
+    errors.priority = 'Select a valid priority.';
+  }
+
+  if (!Object.keys(TASK_TYPES).includes(draft.type)) {
+    errors.type = 'Select a valid task type.';
+  }
+
   // Study sessions appear on the calendar, so a date is mandatory for type='study'.
   if (draft.type === 'study' && !dueDate) {
     errors.dueDate = 'Select a date for a study session.';

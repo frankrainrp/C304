@@ -455,6 +455,24 @@ textarea:focus {
   color: var(--deep);
 }
 
+.form-error-summary {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: var(--danger-soft);
+  border-left: 4px solid var(--danger);
+  color: var(--danger);
+}
+
+.form-error-summary p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.form-error-summary ul {
+  margin: 5px 0 0;
+  padding-left: 20px;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -478,6 +496,14 @@ textarea:focus {
   font-weight: 600;
 }
 
+.form-field .is-invalid {
+  border-color: var(--danger);
+}
+
+.form-field .is-invalid:focus {
+  outline-color: var(--danger);
+}
+
 .field-hint {
   margin: 0;
   font-size: 0.8rem;
@@ -489,6 +515,11 @@ textarea:focus {
   font-size: 0.8rem;
   color: var(--muted);
   text-align: right;
+}
+
+.character-count.is-over-limit {
+  color: var(--danger);
+  font-weight: 700;
 }
 
 .form-field input:disabled {

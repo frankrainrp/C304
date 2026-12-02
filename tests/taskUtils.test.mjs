@@ -88,19 +88,52 @@ test('filterTasks supports search, module, priority, and status including overdu
   );
 });
 
-test('validateTask enforces required fields and valid schedules', () => {
-  const invalidStudy = validateTask({ title: '', type: 'study', dueDate: '', time: '14:00' });
-  assert.ok(invalidStudy.title);
-  assert.ok(invalidStudy.dueDate);
-  assert.ok(invalidStudy.time);
-
-  const validAssignment = validateTask({
+function validTask(overrides = {}) {
+  return {
     title: 'Build UI',
+    description: 'Complete the assigned interface.',
+    module: 'C304',
     type: 'assignment',
     dueDate: '2026-12-07',
     time: '08:00',
-  });
-  assert.deepEqual(validAssignment, {});
+    priority: 'med',
+    ...overrides,
+  };
+}
+
+test('validateTask rejects empty and whitespace-only titles', () => {
+  assert.ok(validateTask(validTask({ title: '' })).title);
+  assert.ok(validateTask(validTask({ title: '   ' })).title);
+});
+
+test('validateTask accepts 99 and 100 title characters and rejects 101', () => {
+  assert.equal(validateTask(validTask({ title: 'a'.repeat(99) })).title, undefined);
+  assert.equal(validateTask(validTask({ title: 'a'.repeat(100) })).title, undefined);
+  assert.ok(validateTask(validTask({ title: 'a'.repeat(101) })).title);
+});
+
+test('validateTask accepts 499 and 500 description characters and rejects 501', () => {
+  assert.equal(validateTask(validTask({ description: 'a'.repeat(499) })).description, undefined);
+  assert.equal(validateTask(validTask({ description: 'a'.repeat(500) })).description, undefined);
+  assert.ok(validateTask(validTask({ description: 'a'.repeat(501) })).description);
+});
+
+test('validateTask requires a study date but allows assignment deadlines to be empty or past', () => {
+  assert.ok(validateTask(validTask({ type: 'study', dueDate: '', time: '' })).dueDate);
+  assert.deepEqual(validateTask(validTask({ dueDate: '', time: '' })), {});
+  assert.deepEqual(validateTask(validTask({ dueDate: '2020-01-01', time: '' })), {});
+});
+
+test('validateTask rejects unsupported module, priority, and task type values', () => {
+  assert.ok(validateTask(validTask({ module: 'C999' })).module);
+  assert.ok(validateTask(validTask({ priority: 'urgent' })).priority);
+  assert.ok(validateTask(validTask({ type: 'meeting' })).type);
+});
+
+test('validateTask rejects invalid dates, invalid times, and time without a date', () => {
+  assert.ok(validateTask(validTask({ dueDate: '2026-02-29', time: '' })).dueDate);
+  assert.ok(validateTask(validTask({ time: '24:00' })).time);
+  assert.ok(validateTask(validTask({ dueDate: '', time: '14:00' })).time);
 });
 
 test('validateNote keeps the existing required title and content rules', () => {
