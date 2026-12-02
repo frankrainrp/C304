@@ -1,18 +1,18 @@
-import { formatDisplayDate, getMonthGrid, isOverdue } from '../../utils/dateUtils.js';
+import { formatDisplayDate, getMonthGrid, getTaskDeadlineStatus } from '../../utils/dateUtils.js';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 /**
  * Monthly calendar grid showing task counts and overdue indicators per day.
  * Owner: Zheng Chengchao
- * Props: { monthKey, selectedDate, todayKey, currentTime, tasksByDate, onSelectDate, onChangeMonth, onJumpToday }
+ * Props: { monthKey, selectedDate, todayKey, currentTime, tasks, onSelectDate, onChangeMonth, onJumpToday }
  */
 export function MonthGrid({
   monthKey,
   selectedDate,
   todayKey,
   currentTime,
-  tasksByDate,
+  tasks,
   onSelectDate,
   onChangeMonth,
   onJumpToday,
@@ -20,17 +20,17 @@ export function MonthGrid({
   const days = getMonthGrid(monthKey);
   const currentMonthPrefix = monthKey.slice(0, 7);
   const monthLabel = formatDisplayDate(monthKey, { month: 'long', year: 'numeric' });
-  const activeDaysInMonth = days.filter(
-    (day) => day.startsWith(currentMonthPrefix) && (tasksByDate.get(day)?.length ?? 0) > 0
+  const scheduledDaysInMonth = days.filter(
+    (day) => day.startsWith(currentMonthPrefix) && tasks.some((task) => task.dueDate === day)
   ).length;
 
   return (
     <div className="card calendar-card">
       <div className="calendar-toolbar">
         <div>
-          <h2 className="calendar-month-title">{monthKey.slice(0, 7).replace('-', ' / ')}</h2>
+          <h2 className="calendar-month-title">{monthLabel}</h2>
           <p className="calendar-month-sub">
-            {monthLabel} · {activeDaysInMonth} {activeDaysInMonth === 1 ? 'active day' : 'active days'}
+            {scheduledDaysInMonth} {scheduledDaysInMonth === 1 ? 'scheduled day' : 'scheduled days'}
           </p>
         </div>
 
@@ -65,12 +65,20 @@ export function MonthGrid({
 
       <div className="calendar-grid" role="grid" aria-label={monthLabel}>
         {days.map((dateKey) => {
-          const dayTasks = tasksByDate.get(dateKey) ?? [];
+          const dayTasks = tasks.filter((task) => task.dueDate === dateKey);
           const inMonth = dateKey.startsWith(currentMonthPrefix);
           const isToday = dateKey === todayKey;
           const isSelected = dateKey === selectedDate;
-          const hasOverdue = dayTasks.some((task) => isOverdue(task, todayKey, currentTime));
-          const activeCount = dayTasks.filter((task) => !task.completed).length;
+          const hasOverdue = dayTasks.some(
+            (task) => getTaskDeadlineStatus(task, todayKey, currentTime) === 'overdue'
+          );
+          const outstandingCount = dayTasks.filter((task) => !task.completed).length;
+          const completedCount = dayTasks.filter((task) => task.completed).length;
+
+          let taskSummary = `${outstandingCount} outstanding, ${completedCount} completed`;
+          if (hasOverdue) {
+            taskSummary += ', includes overdue tasks';
+          }
 
           return (
             <button
@@ -85,19 +93,30 @@ export function MonthGrid({
                 .filter(Boolean)
                 .join(' ')}
               onClick={() => onSelectDate(dateKey)}
-              aria-label={`${formatDisplayDate(dateKey)}, ${dayTasks.length} tasks`}
+              aria-label={`${formatDisplayDate(dateKey)}, ${taskSummary}`}
               aria-pressed={isSelected}
+              aria-current={isToday ? 'date' : undefined}
             >
               <span className="cell-day">{Number(dateKey.slice(8, 10))}</span>
-              {/* Show active task count or checkmark if all tasks on that day are completed */}
-              {dayTasks.length > 0 && (
-                <span className={`cell-dot ${hasOverdue ? 'is-overdue' : ''}`}>
-                  {activeCount > 0 ? activeCount : '✓'}
-                </span>
-              )}
+              <span className="cell-indicators" aria-hidden="true">
+                {outstandingCount > 0 && (
+                  <span className={`cell-dot ${hasOverdue ? 'is-overdue' : ''}`}>
+                    {outstandingCount}
+                  </span>
+                )}
+                {completedCount > 0 && <span className="cell-completed">✓ {completedCount}</span>}
+              </span>
             </button>
           );
         })}
+      </div>
+
+      <div className="calendar-legend" aria-label="Calendar legend">
+        <span><span className="legend-swatch legend-today" />Today</span>
+        <span><span className="legend-swatch legend-selected" />Selected</span>
+        <span><span className="legend-badge">2</span>Outstanding</span>
+        <span><span className="legend-badge legend-overdue">2</span>Includes overdue</span>
+        <span><span className="legend-completed">✓ 1</span>Completed</span>
       </div>
     </div>
   );

@@ -771,6 +771,7 @@ textarea:focus {
 
 .calendar-cell.is-today {
   border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .calendar-cell.is-selected {
@@ -785,7 +786,6 @@ textarea:focus {
 }
 
 .cell-dot {
-  align-self: flex-end;
   font-size: 0.7rem;
   font-weight: 700;
   padding: 1px 6px;
@@ -793,14 +793,77 @@ textarea:focus {
   color: var(--deep);
 }
 
+.cell-indicators {
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cell-completed {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--success);
+}
+
 .cell-dot.is-overdue {
   background: var(--danger);
   color: #ffffff;
 }
 
-.calendar-cell.is-selected .cell-dot {
+.calendar-cell.is-selected .cell-dot,
+.calendar-cell.is-selected .cell-completed {
   background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 12px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.calendar-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-swatch {
+  width: 15px;
+  height: 15px;
+  background: var(--bg-subtle);
+}
+
+.legend-today {
+  border: 2px solid var(--accent);
+}
+
+.legend-selected {
+  background: var(--navy);
+  border: 1px solid var(--deep);
+}
+
+.legend-badge,
+.legend-completed {
+  min-width: 18px;
+  padding: 1px 4px;
+  text-align: center;
+  font-weight: 700;
+  background: var(--bg-soft);
+  color: var(--deep);
+}
+
+.legend-overdue {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.legend-completed {
+  color: var(--success);
 }
 
 .navy-panel {
@@ -893,9 +956,24 @@ textarea:focus {
   margin-top: 3px;
 }
 
-.daily-overdue {
-  color: #ffb3c0;
+.daily-status {
   font-weight: 700;
+}
+
+.daily-status.is-pending {
+  color: #d5e5ef;
+}
+
+.daily-status.is-dueToday {
+  color: #a9d6ff;
+}
+
+.daily-status.is-overdue {
+  color: #ffb3c0;
+}
+
+.daily-status.is-completed {
+  color: #a7e3bc;
 }
 
 .daily-item-actions {

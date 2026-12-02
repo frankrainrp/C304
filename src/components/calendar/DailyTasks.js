@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { PRIORITIES, TASK_TYPES } from '../../data/mockData.js';
-import { formatDisplayDate, isOverdue } from '../../utils/dateUtils.js';
+import { formatDisplayDate, getTaskDeadlineStatus } from '../../utils/dateUtils.js';
+
+function getStatusLabel(status) {
+  if (status === 'dueToday') return 'Due today';
+  if (status === 'overdue') return 'Overdue';
+  if (status === 'completed') return 'Completed';
+  return 'Pending';
+}
 
 /**
  * Displays all tasks and study sessions scheduled on the selected calendar date.
@@ -50,7 +57,7 @@ export function DailyTasks({
       ) : (
         <ul className="daily-list">
           {tasks.map((task) => {
-            const overdue = isOverdue(task, todayKey, currentTime);
+            const status = getTaskDeadlineStatus(task, todayKey, currentTime);
             return (
               <li key={task.id} className={`daily-item ${task.completed ? 'is-completed' : ''}`}>
                 <div className="daily-item-main">
@@ -67,7 +74,7 @@ export function DailyTasks({
                       <span>{TASK_TYPES[task.type]}</span>
                       <span>{PRIORITIES[task.priority]}</span>
                       {task.time && <span>{task.time}</span>}
-                      {overdue && <span className="daily-overdue">Overdue</span>}
+                      <span className={`daily-status is-${status}`}>{getStatusLabel(status)}</span>
                     </div>
                   </div>
                 </div>

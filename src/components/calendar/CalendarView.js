@@ -18,16 +18,10 @@ export function CalendarView({ tasks, todayKey, onAddTask, onUpdateTask, onDelet
   const [feedback, setFeedback] = useState('');
   const currentTime = getCurrentTimeKey();
 
-  // Group all dated tasks into a Map keyed by YYYY-MM-DD for quick calendar lookup.
-  const tasksByDate = tasks.reduce((map, task) => {
-    if (!task.dueDate) return map;
-    const list = map.get(task.dueDate) ?? [];
-    list.push(task);
-    map.set(task.dueDate, list);
-    return map;
-  }, new Map());
-
-  const selectedDayTasks = sortTasksByDeadline(tasksByDate.get(selectedDate) ?? []);
+  // Match tasks to the selected date without keeping a second calendar task array in state.
+  const selectedDayTasks = sortTasksByDeadline(
+    tasks.filter((task) => task.dueDate === selectedDate)
+  );
 
   function handleSelectDate(dateKey) {
     setSelectedDate(dateKey);
@@ -38,6 +32,12 @@ export function CalendarView({ tasks, todayKey, onAddTask, onUpdateTask, onDelet
   function handleJumpToday() {
     setSelectedDate(todayKey);
     setMonthKey(`${todayKey.slice(0, 7)}-01`);
+  }
+
+  function handleChangeMonth(offset) {
+    const nextMonth = moveMonth(monthKey, offset);
+    setMonthKey(nextMonth);
+    setSelectedDate(nextMonth);
   }
 
   function handleSaveTask(draft) {
@@ -97,9 +97,9 @@ export function CalendarView({ tasks, todayKey, onAddTask, onUpdateTask, onDelet
           selectedDate={selectedDate}
           todayKey={todayKey}
           currentTime={currentTime}
-          tasksByDate={tasksByDate}
+          tasks={tasks}
           onSelectDate={handleSelectDate}
-          onChangeMonth={(offset) => setMonthKey((prev) => moveMonth(prev, offset))}
+          onChangeMonth={handleChangeMonth}
           onJumpToday={handleJumpToday}
         />
 

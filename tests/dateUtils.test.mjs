@@ -34,12 +34,35 @@ test('getCurrentTimeKey formats a local Date as HH:MM', () => {
 
 test('addDays, moveMonth, and getMonthGrid cross year and leap boundaries cleanly', () => {
   assert.equal(addDays('2026-12-31', 1), '2027-01-01');
+  assert.equal(addDays('2028-02-28', 1), '2028-02-29');
+  assert.equal(addDays('2028-02-29', 1), '2028-03-01');
   assert.equal(moveMonth('2026-12-01', 1), '2027-01-01');
   assert.equal(moveMonth('2026-01-01', -1), '2025-12-01');
 
   const feb2028 = getMonthGrid('2028-02-01');
   assert.equal(feb2028.length % 7, 0);
   assert.ok(feb2028.includes('2028-02-29'));
+});
+
+test('getMonthGrid includes the correct adjacent-month dates', () => {
+  const december2026 = getMonthGrid('2026-12-01');
+  assert.equal(december2026.length, 35);
+  assert.equal(december2026[0], '2026-11-30');
+  assert.equal(december2026[december2026.length - 1], '2027-01-03');
+
+  const january2027 = getMonthGrid('2027-01-01');
+  assert.equal(january2027.length, 35);
+  assert.equal(january2027[0], '2026-12-28');
+  assert.equal(january2027[january2027.length - 1], '2027-01-31');
+
+  const february2028 = getMonthGrid('2028-02-01');
+  assert.equal(february2028[0], '2028-01-31');
+  assert.equal(february2028[february2028.length - 1], '2028-03-05');
+
+  const march2026 = getMonthGrid('2026-03-01');
+  assert.equal(march2026.length, 42);
+  assert.equal(march2026[0], '2026-02-23');
+  assert.equal(march2026[march2026.length - 1], '2026-04-05');
 });
 
 test('deadline status handles past, future, today, completed, and undated tasks', () => {
