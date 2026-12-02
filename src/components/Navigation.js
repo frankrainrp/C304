@@ -1,7 +1,7 @@
 /**
  * Top navigation bar switching between the four core workspace views.
  * Owner: Feng Kaiduo
- * Props: { activeView, onSelectView, pendingCount }
+ * Props: { activeView, onSelectView, activeCount }
  */
 const NAV_ITEMS = [
   { id: 'tasks', label: 'Tasks' },
@@ -10,7 +10,7 @@ const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard' },
 ];
 
-export function Navigation({ activeView, onSelectView, pendingCount }) {
+export function Navigation({ activeView, onSelectView, activeCount }) {
   return (
     <header className="top-nav">
       <div className="top-nav-inner">
@@ -38,10 +38,10 @@ export function Navigation({ activeView, onSelectView, pendingCount }) {
                 onClick={() => onSelectView(item.id)}
               >
                 <span>{item.label}</span>
-                {/* Show live pending task count badge on the Tasks tab */}
-                {item.id === 'tasks' && pendingCount > 0 && (
-                  <span className="nav-badge" aria-label={`${pendingCount} pending tasks`}>
-                    {pendingCount}
+                {/* Show the live active-task count on the Tasks tab */}
+                {item.id === 'tasks' && activeCount > 0 && (
+                  <span className="nav-badge" aria-label={`${activeCount} active tasks`}>
+                    {activeCount}
                   </span>
                 )}
               </button>

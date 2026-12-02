@@ -144,10 +144,11 @@ test('validateNote keeps the existing required title and content rules', () => {
 });
 
 test('computeDashboardStats derives counts, rates, upcoming tasks, and module progress', () => {
-  const stats = computeDashboardStats(sampleTasks, [{ id: 'n1' }, { id: 'n2' }], '2026-12-02');
+  const stats = computeDashboardStats(sampleTasks, [{ id: 'n1' }, { id: 'n2' }], '2026-12-02', '13:00');
   assert.equal(stats.total, 4);
   assert.equal(stats.completed, 1);
-  assert.equal(stats.pending, 3);
+  assert.equal(stats.active, 3);
+  assert.equal(stats.pending, 1);
   assert.equal(stats.overdue, 1);
   assert.equal(stats.dueToday, 1);
   assert.equal(stats.completionRate, 25);

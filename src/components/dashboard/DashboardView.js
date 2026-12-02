@@ -1,4 +1,4 @@
-import { formatDisplayDate, isOverdue } from '../../utils/dateUtils.js';
+import { formatDisplayDate, getCurrentTimeKey, getTaskDeadlineStatus } from '../../utils/dateUtils.js';
 import { computeDashboardStats } from '../../utils/dashboardUtils.js';
 import { StatCard } from './StatCard.js';
 
@@ -8,8 +8,9 @@ import { StatCard } from './StatCard.js';
  * Props: { tasks, notes, todayKey, onNavigate }
  */
 export function DashboardView({ tasks, notes, todayKey, onNavigate }) {
+  const currentTime = getCurrentTimeKey();
   // Compute all statistics on demand so counts stay consistent with Tasks and Notes.
-  const stats = computeDashboardStats(tasks, notes, todayKey);
+  const stats = computeDashboardStats(tasks, notes, todayKey, currentTime);
 
   return (
     <section className="page-section" aria-labelledby="dashboard-heading">
@@ -35,8 +36,8 @@ export function DashboardView({ tasks, notes, todayKey, onNavigate }) {
           tone="success"
         />
         <StatCard
-          label="Pending"
-          value={stats.pending}
+          label="Active"
+          value={stats.active}
           detail="Active assignments & study sessions"
           tone="accent"
         />
@@ -91,7 +92,7 @@ export function DashboardView({ tasks, notes, todayKey, onNavigate }) {
           )}
         </section>
 
-        {/* Right panel: next 5 pending tasks ordered by earliest deadline */}
+        {/* Right panel: next 5 active tasks ordered by earliest deadline */}
         <section className="card panel-card" aria-labelledby="upcoming-heading">
           <div className="panel-header">
             <h2 id="upcoming-heading">Upcoming deadlines</h2>
@@ -107,8 +108,9 @@ export function DashboardView({ tasks, notes, todayKey, onNavigate }) {
           ) : (
             <ul className="upcoming-list">
               {stats.upcoming.map((task) => {
-                const overdue = isOverdue(task, todayKey);
-                const isToday = task.dueDate === todayKey;
+                const deadlineStatus = getTaskDeadlineStatus(task, todayKey, currentTime);
+                const overdue = deadlineStatus === 'overdue';
+                const dueToday = deadlineStatus === 'dueToday';
                 return (
                   <li key={task.id} className="upcoming-item">
                     <div>
@@ -116,7 +118,7 @@ export function DashboardView({ tasks, notes, todayKey, onNavigate }) {
                       <div className="upcoming-sub">
                         <span className="badge badge-module">{task.module}</span>
                         {overdue && <span className="badge badge-overdue">Overdue</span>}
-                        {!overdue && isToday && <span className="badge badge-today">Due today</span>}
+                        {dueToday && <span className="badge badge-today">Due today</span>}
                       </div>
                     </div>
                     <span className={`upcoming-date ${overdue ? 'meta-overdue' : ''}`}>

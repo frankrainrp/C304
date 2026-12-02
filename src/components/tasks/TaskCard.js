@@ -1,19 +1,20 @@
 import { useState } from "react";
 import { PRIORITIES, TASK_TYPES } from "../../data/mockData.js";
-import { formatDisplayDate, isOverdue } from "../../utils/dateUtils.js";
+import { formatDisplayDate, getTaskDeadlineStatus } from "../../utils/dateUtils.js";
 
 /**
  * Displays a single task or study session with completion toggle, edit, and inline delete confirmation.
  * Owner: Zheng Chengchao
- * Props: { task, todayKey, onToggle, onEdit, onDelete }
+ * Props: { task, todayKey, currentTime, onToggle, onEdit, onDelete }
  */
-export function TaskCard({ task, todayKey, onToggle, onEdit, onDelete }) {
+export function TaskCard({ task, todayKey, currentTime, onToggle, onEdit, onDelete }) {
   // Local state prevents accidental one-click deletion by prompting Confirm / Keep inline.
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   // Derived values
-  const overdue = isOverdue(task, todayKey);
-  const dueToday = !task.completed && task.dueDate === todayKey;
+  const deadlineStatus = getTaskDeadlineStatus(task, todayKey, currentTime);
+  const overdue = deadlineStatus === "overdue";
+  const dueToday = deadlineStatus === "dueToday";
 
   const dateLabel = task.dueDate
     ? formatDisplayDate(task.dueDate)
@@ -25,11 +26,11 @@ export function TaskCard({ task, todayKey, onToggle, onEdit, onDelete }) {
   // Determine task status
   let status = "Pending";
 
-  if (task.completed) {
+  if (deadlineStatus === "completed") {
     status = "Completed";
-  } else if (overdue) {
+  } else if (deadlineStatus === "overdue") {
     status = "Overdue";
-  } else if (dueToday) {
+  } else if (deadlineStatus === "dueToday") {
     status = "Due today";
   }
 
@@ -61,7 +62,7 @@ export function TaskCard({ task, todayKey, onToggle, onEdit, onDelete }) {
           type="checkbox"
           checked={task.completed}
           aria-label={`Mark "${task.title}" as ${
-            task.completed ? "pending" : "completed"
+            task.completed ? "active" : "completed"
           }`}
           onChange={handleToggle}
         />

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { moveMonth } from '../../utils/dateUtils.js';
+import { getCurrentTimeKey, moveMonth } from '../../utils/dateUtils.js';
 import { sortTasksByDeadline } from '../../utils/taskUtils.js';
 import { TaskForm } from '../tasks/TaskForm.js';
 import { DailyTasks } from './DailyTasks.js';
@@ -16,6 +16,7 @@ export function CalendarView({ tasks, todayKey, onAddTask, onUpdateTask, onDelet
   const [monthKey, setMonthKey] = useState(`${todayKey.slice(0, 7)}-01`);
   const [formTask, setFormTask] = useState(null);
   const [feedback, setFeedback] = useState('');
+  const currentTime = getCurrentTimeKey();
 
   // Group all dated tasks into a Map keyed by YYYY-MM-DD for quick calendar lookup.
   const tasksByDate = tasks.reduce((map, task) => {
@@ -95,6 +96,7 @@ export function CalendarView({ tasks, todayKey, onAddTask, onUpdateTask, onDelet
           monthKey={monthKey}
           selectedDate={selectedDate}
           todayKey={todayKey}
+          currentTime={currentTime}
           tasksByDate={tasksByDate}
           onSelectDate={handleSelectDate}
           onChangeMonth={(offset) => setMonthKey((prev) => moveMonth(prev, offset))}
@@ -104,6 +106,7 @@ export function CalendarView({ tasks, todayKey, onAddTask, onUpdateTask, onDelet
         <DailyTasks
           selectedDate={selectedDate}
           todayKey={todayKey}
+          currentTime={currentTime}
           tasks={selectedDayTasks}
           onToggle={onToggleTask}
           onEdit={(task) => setFormTask(task)}

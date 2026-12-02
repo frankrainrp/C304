@@ -5,12 +5,13 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 /**
  * Monthly calendar grid showing task counts and overdue indicators per day.
  * Owner: Zheng Chengchao
- * Props: { monthKey, selectedDate, todayKey, tasksByDate, onSelectDate, onChangeMonth, onJumpToday }
+ * Props: { monthKey, selectedDate, todayKey, currentTime, tasksByDate, onSelectDate, onChangeMonth, onJumpToday }
  */
 export function MonthGrid({
   monthKey,
   selectedDate,
   todayKey,
+  currentTime,
   tasksByDate,
   onSelectDate,
   onChangeMonth,
@@ -68,8 +69,8 @@ export function MonthGrid({
           const inMonth = dateKey.startsWith(currentMonthPrefix);
           const isToday = dateKey === todayKey;
           const isSelected = dateKey === selectedDate;
-          const hasOverdue = dayTasks.some((task) => isOverdue(task, todayKey));
-          const pendingCount = dayTasks.filter((task) => !task.completed).length;
+          const hasOverdue = dayTasks.some((task) => isOverdue(task, todayKey, currentTime));
+          const activeCount = dayTasks.filter((task) => !task.completed).length;
 
           return (
             <button
@@ -88,10 +89,10 @@ export function MonthGrid({
               aria-pressed={isSelected}
             >
               <span className="cell-day">{Number(dateKey.slice(8, 10))}</span>
-              {/* Show pending task count or checkmark if all tasks on that day are completed */}
+              {/* Show active task count or checkmark if all tasks on that day are completed */}
               {dayTasks.length > 0 && (
                 <span className={`cell-dot ${hasOverdue ? 'is-overdue' : ''}`}>
-                  {pendingCount > 0 ? pendingCount : '✓'}
+                  {activeCount > 0 ? activeCount : '✓'}
                 </span>
               )}
             </button>

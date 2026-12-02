@@ -3,22 +3,29 @@
  * Logic moved from the original shared utility collection by Feng Kaiduo.
  * Dashboard maintenance responsibility: Feng Kaiduo
  */
-import { isOverdue } from './dateUtils.js';
+import { getTaskDeadlineStatus } from './dateUtils.js';
 import { sortTasksByDeadline } from './taskUtils.js';
 
 /**
  * Derives all Dashboard summary metrics from the shared tasks and notes arrays,
  * ensuring metrics never go out of sync with edits in other views.
  */
-export function computeDashboardStats(tasks, notes, todayKey) {
+export function computeDashboardStats(tasks, notes, todayKey, currentTime) {
   const total = tasks.length;
   const completed = tasks.filter((task) => task.completed).length;
-  const pending = total - completed;
-  const overdue = tasks.filter((task) => isOverdue(task, todayKey)).length;
-  const dueToday = tasks.filter((task) => !task.completed && task.dueDate === todayKey).length;
+  const active = total - completed;
+  const pending = tasks.filter(
+    (task) => getTaskDeadlineStatus(task, todayKey, currentTime) === 'pending'
+  ).length;
+  const overdue = tasks.filter(
+    (task) => getTaskDeadlineStatus(task, todayKey, currentTime) === 'overdue'
+  ).length;
+  const dueToday = tasks.filter(
+    (task) => getTaskDeadlineStatus(task, todayKey, currentTime) === 'dueToday'
+  ).length;
   const completionRate = total === 0 ? 0 : Math.round((completed / total) * 100);
 
-  // Show the top 5 pending tasks ordered by earliest deadline.
+  // Show the top 5 active tasks ordered by earliest deadline.
   const upcoming = sortTasksByDeadline(tasks.filter((task) => !task.completed)).slice(0, 5);
 
   // Aggregate total and completed counts per module using reduce().
@@ -39,6 +46,7 @@ export function computeDashboardStats(tasks, notes, todayKey) {
   return {
     total,
     completed,
+    active,
     pending,
     overdue,
     dueToday,

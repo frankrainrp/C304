@@ -5,11 +5,12 @@ import { formatDisplayDate, isOverdue } from '../../utils/dateUtils.js';
 /**
  * Displays all tasks and study sessions scheduled on the selected calendar date.
  * Owner: Zheng Chengchao
- * Props: { selectedDate, todayKey, tasks, onToggle, onEdit, onDelete, onAddStudySession }
+ * Props: { selectedDate, todayKey, currentTime, tasks, onToggle, onEdit, onDelete, onAddStudySession }
  */
 export function DailyTasks({
   selectedDate,
   todayKey,
+  currentTime,
   tasks,
   onToggle,
   onEdit,
@@ -49,14 +50,14 @@ export function DailyTasks({
       ) : (
         <ul className="daily-list">
           {tasks.map((task) => {
-            const overdue = isOverdue(task, todayKey);
+            const overdue = isOverdue(task, todayKey, currentTime);
             return (
               <li key={task.id} className={`daily-item ${task.completed ? 'is-completed' : ''}`}>
                 <div className="daily-item-main">
                   <input
                     type="checkbox"
                     checked={task.completed}
-                    aria-label={`Mark "${task.title}" as ${task.completed ? 'pending' : 'completed'}`}
+                    aria-label={`Mark "${task.title}" as ${task.completed ? 'active' : 'completed'}`}
                     onChange={() => onToggle(task.id)}
                   />
                   <div className="daily-item-text">
