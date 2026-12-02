@@ -4,33 +4,18 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=20.0.0"
   },
   "scripts": {
     "start": "react-scripts start",
-    "dev": "react-scripts start",
     "build": "react-scripts build",
     "test": "node --test tests/*.test.mjs"
   },
   "homepage": ".",
   "dependencies": {
-    "@codemirror/autocomplete": "6.20.4",
-    "@codemirror/commands": "6.11.1",
-    "@codemirror/lang-markdown": "6.5.2",
-    "@codemirror/language": "6.13.1",
-    "@codemirror/state": "6.7.6",
-    "@codemirror/view": "6.43.15",
-    "@lezer/markdown": "1.8.1",
-    "fflate": "0.8.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-markdown": "10.1.0",
-    "react-native-web": "0.21.4",
-    "react-scripts": "5.0.1",
-    "thinking-orbs": "0.3.1"
-  },
-  "devDependencies": {
-    "@xmldom/xmldom": "0.8.15"
+    "react-scripts": "5.0.1"
   },
   "browserslist": {
     "production": [

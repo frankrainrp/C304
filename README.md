@@ -44,31 +44,29 @@ BiTo aims to support planning and organisation; it does not claim to prevent bur
 
 | View | Core CA1 features | Owner |
 | --- | --- | --- |
-| Tasks | Add, edit, delete and complete assignments; search; filter by module, priority and status; sort by deadline; show overdue and empty states; shared task state, Tasks–Calendar integration and research synthesis | Zheng Chengchao |
+| Tasks | Add, edit, delete and complete assignments; search; filter by module, priority and status; sort by deadline; show overdue and empty states; shared task state and Tasks–Calendar integration | Zheng Chengchao |
 | Calendar | Monthly view, previous/next month, selected date, daily tasks, create study sessions, edit existing dated tasks | Zheng Chengchao |
-| Notes | Add, edit and delete plain-text notes; module categories; search; validation and empty states; handles testing and improvements for the Notes module | Paul Chin |
-| Dashboard | Total, completed, pending and overdue tasks; completion rate; upcoming deadlines; optional simple visualisation; handles shared technical infrastructure, dependency management and Dashboard integration | Feng Kaiduo |
-| Agent | Optional study-support interface, independent of core functionality; retain only if lecturer-approved and explainable | Feng Kaiduo |
+| Notes | Add, edit and delete plain-text notes; module categories; search; validation and empty states | Paul Chin |
+| Dashboard | Total, completed, pending and overdue tasks; completion rate; upcoming deadlines; module progress bars; shared navigation bar | Feng Kaiduo |
 
 ## 7. Component tree
 
 ```text
 App
 ├── Navigation
-├── Tasks
+├── TasksView
 │   ├── TaskFilters
 │   ├── TaskForm
 │   └── TaskCard (repeated)
-├── Calendar
+├── CalendarView
 │   ├── MonthGrid
 │   ├── DailyTasks
 │   └── TaskForm (reused)
-├── Notes
+├── NotesView
 │   ├── NoteForm
 │   └── NoteCard (repeated)
-├── Dashboard
-│   └── StatCard (repeated)
-└── Agent (optional)
+└── DashboardView
+    └── StatCard (repeated)
 ```
 
 ## 8. Technical structure
@@ -77,11 +75,10 @@ App
 
 - React 19 and React DOM for the application and browser rendering.
 - Create React App (`react-scripts` 5.0.1) for the development server and production build.
-- React Native Web for shared interface primitives and responsive layouts.
-- CodeMirror 6 for the Notes editor.
-- Node's built-in test runner for the existing automated test suite.
+- Standard responsive CSS (`src/index.css`) for layout, typography and BiTo styling.
+- Node's built-in test runner (`node --test`) for unit testing pure utility and mock data modules.
 
-Create React App is intentionally used for this CA1 project to align the development workflow and commands with the C304 teaching materials. The application remains a browser-based React frontend; this tooling change does not alter its features or planned CA2 architecture.
+Create React App is intentionally used for this CA1 project to align the development workflow and commands with the C304 teaching materials. The application remains a browser-based React frontend; this tooling choice does not alter its features or planned CA2 architecture.
 
 ### Development commands
 
@@ -100,29 +97,45 @@ The current frontend structure is:
 
 ```text
 C304/
-├── .env.production         # CRA production build setting
+├── .env.production                 # CRA production build setting
 ├── package.json
 ├── package-lock.json
 ├── public/
-│   ├── index.html          # CRA HTML template
-│   ├── bito-logo.png       # Browser icon
-│   └── notes-licenses.txt
+│   ├── index.html                  # CRA HTML template
+│   └── bito-logo.png               # Browser icon and header logo
 ├── src/
-│   ├── index.js            # CRA JavaScript entry point
-│   ├── App.jsx             # Shared state, callbacks and active view
-│   ├── base.css
-│   ├── assets/             # Fonts, images and asset licences
-│   ├── bito/               # Shared BiTo visual components
-│   ├── browser/            # Browser-specific helpers
-│   ├── chat/               # Agent interface and integration logic
-│   ├── course/             # Fictional sample workspace data
-│   ├── dashboard/          # Dashboard view and derived statistics
-│   ├── desktop/            # Desktop Tasks, Calendar and Notes views
-│   └── screens.jsx         # Mobile Tasks, Calendar and Notes views
-├── tests/                  # Node automated tests
+│   ├── index.js                    # CRA JavaScript entry point
+│   ├── index.css                   # Responsive BiTo styles and typography
+│   ├── App.jsx                     # Shared tasks/notes state, callbacks and view switching
+│   ├── assets/
+│   │   └── fonts/                  # LarkeNeue fonts and notice
+│   ├── data/
+│   │   └── mockData.js             # Sample RP tasks, notes, modules and constants
+│   ├── utils/
+│   │   ├── dateUtils.js            # Date keys, calendar grid and overdue helpers
+│   │   └── taskUtils.js            # Sorting, filtering, validation and dashboard stats
+│   └── components/
+│       ├── Navigation.jsx          # Top header bar and view tabs
+│       ├── tasks/
+│       │   ├── TasksView.jsx       # Tasks page, filters, list and empty states
+│       │   ├── TaskFilters.jsx     # Search, module, priority and status filters
+│       │   ├── TaskForm.jsx        # Reusable task/study session form with validation
+│       │   └── TaskCard.jsx        # Task item row with completion and delete confirmation
+│       ├── calendar/
+│       │   ├── CalendarView.jsx    # Monthly calendar and daily schedule coordinator
+│       │   ├── MonthGrid.jsx       # Interactive monthly date grid
+│       │   └── DailyTasks.jsx      # Selected-day agenda panel
+│       ├── notes/
+│       │   ├── NotesView.jsx       # Notes page, search, module filter and grid
+│       │   ├── NoteForm.jsx        # Plain-text note form with validation
+│       │   └── NoteCard.jsx        # Module note card with edit/delete actions
+│       └── dashboard/
+│           ├── DashboardView.jsx   # Completion progress, module bars and upcoming deadlines
+│           └── StatCard.jsx        # Reusable summary metric card
+├── tests/                          # Node unit tests for dates, tasks and mock data
 ├── docs/
 │   └── screenshots/
-├── build/                  # Generated CRA production output; not committed
+├── build/                          # Generated CRA production output; not committed
 └── README.md
 ```
 
