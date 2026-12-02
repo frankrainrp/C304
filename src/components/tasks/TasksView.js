@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { MODULES } from '../../data/mockData.js';
 import { formatDisplayDate, isOverdue } from '../../utils/dateUtils.js';
 import { filterTasks, sortTasksByDeadline } from '../../utils/taskUtils.js';
-import { TaskCard } from './TaskCard.js';
+import { TaskList } from "./TaskList.js";
 import { TaskFilters } from './TaskFilters.js';
 import { TaskForm } from './TaskForm.js';
 
@@ -78,6 +78,18 @@ export function TasksView({ tasks, todayKey, onAddTask, onUpdateTask, onDeleteTa
     setEditingTask(null);
     setShowCreateForm(true);
     setFeedback('');
+  }
+
+  function handleEditTask(selectedTask) {
+    setShowCreateForm(false);
+    setEditingTask(selectedTask);
+  }
+
+  function handleShowAllTasks() {
+    setFilters({
+      ...DEFAULT_FILTERS,
+      status: "all"
+    });
   }
 
   const activeTitle = RAIL_VIEWS.find((v) => v.id === filters.status)?.label ?? 'Tasks';
@@ -207,52 +219,25 @@ export function TasksView({ tasks, todayKey, onAddTask, onUpdateTask, onDeleteTa
         <TaskFilters
           filters={filters}
           onChange={setFilters}
-          onReset={() => setFilters({ ...DEFAULT_FILTERS, status: 'pending' })}
+          onReset={() =>
+            setFilters({
+              ...DEFAULT_FILTERS,
+              status: "pending"
+            })
+          }
           hasActiveFilters={hasActiveFilters}
         />
 
-        <div className="list-summary">
-          Showing <strong>{visibleTasks.length}</strong> of <strong>{tasks.length}</strong> tasks
-        </div>
-
-        {/* Distinguish between an empty workspace and a filter with zero matches */}
-        {tasks.length === 0 ? (
-          <div className="card empty-state">
-            <h2>No tasks yet</h2>
-            <p>Create your first assignment or study session to start organising your workload.</p>
-            <button type="button" className="btn btn-primary" onClick={openCreateForm}>
-              + Add your first task
-            </button>
-          </div>
-        ) : visibleTasks.length === 0 ? (
-          <div className="card empty-state">
-            <h2>No matching tasks</h2>
-            <p>No tasks match your current view or filter selection.</p>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setFilters({ ...DEFAULT_FILTERS, status: 'all' })}
-            >
-              Show all tasks
-            </button>
-          </div>
-        ) : (
-          <div className="stack-list">
-            {visibleTasks.map((task) => (
-              <TaskCard
-                key={task.id}
-                task={task}
-                todayKey={todayKey}
-                onToggle={onToggleTask}
-                onEdit={(selected) => {
-                  setShowCreateForm(false);
-                  setEditingTask(selected);
-                }}
-                onDelete={handleDelete}
-              />
-            ))}
-          </div>
-        )}
+        <TaskList
+          tasks={tasks}
+          visibleTasks={visibleTasks}
+          todayKey={todayKey}
+          onToggle={onToggleTask}
+          onEdit={handleEditTask}
+          onDelete={handleDelete}
+          onAddTask={openCreateForm}
+          onShowAll={handleShowAllTasks}
+        />
       </div>
     </section>
   );
