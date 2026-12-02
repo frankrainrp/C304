@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { computeDashboardStats } from '../src/utils/dashboardUtils.js';
+import { validateNote } from '../src/utils/noteUtils.js';
 import {
-  computeDashboardStats,
   filterTasks,
+  getTaskStatusCounts,
+  sortTasks,
   sortTasksByDeadline,
-  validateNote,
   validateTask,
 } from '../src/utils/taskUtils.js';
 
@@ -60,47 +62,132 @@ test('sortTasksByDeadline orders pending dated tasks before undated and complete
   assert.deepEqual(ordered, ['1', '3', '4', '2']);
 });
 
-test('filterTasks supports search, module, priority, and status including overdue', () => {
+test('filterTasks searches title, module, and description without case or surrounding-space differences', () => {
   const today = '2026-12-02';
   assert.deepEqual(
-    filterTasks(sampleTasks, { search: 'props', module: 'all', priority: 'all', status: 'all' }, today).map(
+    filterTasks(sampleTasks, { search: '  PROPS  ', module: 'all', priority: 'all', status: 'all' }, today, '13:00').map(
       (t) => t.id
     ),
     ['3']
   );
   assert.deepEqual(
-    filterTasks(sampleTasks, { search: '', module: 'C304', priority: 'all', status: 'pending' }, today).map(
+    filterTasks(sampleTasks, { search: 'c304', module: 'all', priority: 'all', status: 'all' }, today, '13:00').map(
       (t) => t.id
     ),
-    ['3']
+    ['2', '3']
   );
   assert.deepEqual(
-    filterTasks(sampleTasks, { search: '', module: 'all', priority: 'all', status: 'overdue' }, today).map(
-      (t) => t.id
-    ),
-    ['1']
-  );
-  assert.deepEqual(
-    filterTasks(sampleTasks, { search: '', module: 'all', priority: 'high', status: 'all' }, today).map(
+    filterTasks(sampleTasks, { search: 'SPRINT NOTES', module: 'all', priority: 'all', status: 'all' }, today, '13:00').map(
       (t) => t.id
     ),
     ['1']
   );
 });
 
-test('validateTask and validateNote enforce required fields and valid schedules', () => {
-  const invalidStudy = validateTask({ title: '', type: 'study', dueDate: '', time: '14:00' });
-  assert.ok(invalidStudy.title);
-  assert.ok(invalidStudy.dueDate);
-  assert.ok(invalidStudy.time);
+test('filterTasks combines search, module, priority, and status', () => {
+  const filters = { search: 'props', module: 'C304', priority: 'low', status: 'dueToday' };
 
-  const validAssignment = validateTask({
+  assert.deepEqual(
+    filterTasks(sampleTasks, filters, '2026-12-02', '13:00').map((task) => task.id),
+    ['3']
+  );
+});
+
+test('Active includes every incomplete task while Pending excludes due-today and overdue tasks', () => {
+  const baseFilters = { search: '', module: 'all', priority: 'all' };
+
+  assert.deepEqual(
+    filterTasks(sampleTasks, { ...baseFilters, status: 'active' }, '2026-12-02', '13:00').map((task) => task.id),
+    ['1', '3', '4']
+  );
+  assert.deepEqual(
+    filterTasks(sampleTasks, { ...baseFilters, status: 'pending' }, '2026-12-02', '13:00').map((task) => task.id),
+    ['4']
+  );
+  assert.deepEqual(
+    filterTasks(sampleTasks, { ...baseFilters, status: 'dueToday' }, '2026-12-02', '13:00').map((task) => task.id),
+    ['3']
+  );
+  assert.deepEqual(
+    filterTasks(sampleTasks, { ...baseFilters, status: 'overdue' }, '2026-12-02', '15:00').map((task) => task.id),
+    ['1', '3']
+  );
+  assert.deepEqual(
+    filterTasks(sampleTasks, { ...baseFilters, status: 'completed' }, '2026-12-02', '15:00').map((task) => task.id),
+    ['2']
+  );
+});
+
+test('getTaskStatusCounts uses the same status definitions as filtering', () => {
+  assert.deepEqual(getTaskStatusCounts(sampleTasks, '2026-12-02', '13:00'), {
+    all: 4,
+    active: 3,
+    pending: 1,
+    dueToday: 1,
+    overdue: 1,
+    completed: 1,
+  });
+});
+
+test('sortTasks supports all selected orders without mutating the original array', () => {
+  const originalOrder = sampleTasks.map((task) => task.id);
+
+  assert.deepEqual(sortTasks(sampleTasks, 'deadline').map((task) => task.id), ['1', '3', '4', '2']);
+  assert.deepEqual(sortTasks(sampleTasks, 'priority').map((task) => task.id), ['1', '2', '4', '3']);
+  assert.deepEqual(sortTasks(sampleTasks, 'title-asc').map((task) => task.id), ['2', '1', '3', '4']);
+  assert.deepEqual(sortTasks(sampleTasks, 'title-desc').map((task) => task.id), ['4', '3', '1', '2']);
+  assert.deepEqual(sampleTasks.map((task) => task.id), originalOrder);
+});
+
+function validTask(overrides = {}) {
+  return {
     title: 'Build UI',
+    description: 'Complete the assigned interface.',
+    module: 'C304',
     type: 'assignment',
     dueDate: '2026-12-07',
     time: '08:00',
-  });
-  assert.deepEqual(validAssignment, {});
+    priority: 'med',
+    ...overrides,
+  };
+}
+
+test('validateTask rejects empty and whitespace-only titles', () => {
+  assert.ok(validateTask(validTask({ title: '' })).title);
+  assert.ok(validateTask(validTask({ title: '   ' })).title);
+});
+
+test('validateTask accepts 99 and 100 title characters and rejects 101', () => {
+  assert.equal(validateTask(validTask({ title: 'a'.repeat(99) })).title, undefined);
+  assert.equal(validateTask(validTask({ title: 'a'.repeat(100) })).title, undefined);
+  assert.ok(validateTask(validTask({ title: 'a'.repeat(101) })).title);
+});
+
+test('validateTask accepts 499 and 500 description characters and rejects 501', () => {
+  assert.equal(validateTask(validTask({ description: 'a'.repeat(499) })).description, undefined);
+  assert.equal(validateTask(validTask({ description: 'a'.repeat(500) })).description, undefined);
+  assert.ok(validateTask(validTask({ description: 'a'.repeat(501) })).description);
+});
+
+test('validateTask requires a study date but allows assignment deadlines to be empty or past', () => {
+  assert.ok(validateTask(validTask({ type: 'study', dueDate: '', time: '' })).dueDate);
+  assert.deepEqual(validateTask(validTask({ dueDate: '', time: '' })), {});
+  assert.deepEqual(validateTask(validTask({ dueDate: '2020-01-01', time: '' })), {});
+});
+
+test('validateTask rejects unsupported module, priority, and task type values', () => {
+  assert.ok(validateTask(validTask({ module: 'C999' })).module);
+  assert.ok(validateTask(validTask({ priority: 'urgent' })).priority);
+  assert.ok(validateTask(validTask({ type: 'meeting' })).type);
+});
+
+test('validateTask rejects invalid dates, invalid times, and time without a date', () => {
+  assert.ok(validateTask(validTask({ dueDate: '2026-02-29', time: '' })).dueDate);
+  assert.ok(validateTask(validTask({ time: '24:00' })).time);
+  assert.ok(validateTask(validTask({ dueDate: '', time: '14:00' })).time);
+});
+
+test('validateNote keeps the existing required title and content rules', () => {
 
   assert.deepEqual(validateNote({ title: 'Summary', content: 'Key points' }), {});
   assert.ok(validateNote({ title: '', content: '' }).title);
@@ -108,10 +195,11 @@ test('validateTask and validateNote enforce required fields and valid schedules'
 });
 
 test('computeDashboardStats derives counts, rates, upcoming tasks, and module progress', () => {
-  const stats = computeDashboardStats(sampleTasks, [{ id: 'n1' }, { id: 'n2' }], '2026-12-02');
+  const stats = computeDashboardStats(sampleTasks, [{ id: 'n1' }, { id: 'n2' }], '2026-12-02', '13:00');
   assert.equal(stats.total, 4);
   assert.equal(stats.completed, 1);
-  assert.equal(stats.pending, 3);
+  assert.equal(stats.active, 3);
+  assert.equal(stats.pending, 1);
   assert.equal(stats.overdue, 1);
   assert.equal(stats.dueToday, 1);
   assert.equal(stats.completionRate, 25);

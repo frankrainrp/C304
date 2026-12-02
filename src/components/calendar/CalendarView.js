@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { moveMonth } from '../../utils/dateUtils.js';
+import { getCurrentTimeKey, moveMonth } from '../../utils/dateUtils.js';
 import { sortTasksByDeadline } from '../../utils/taskUtils.js';
 import { TaskForm } from '../tasks/TaskForm.js';
 import { DailyTasks } from './DailyTasks.js';
@@ -16,17 +16,12 @@ export function CalendarView({ tasks, todayKey, onAddTask, onUpdateTask, onDelet
   const [monthKey, setMonthKey] = useState(`${todayKey.slice(0, 7)}-01`);
   const [formTask, setFormTask] = useState(null);
   const [feedback, setFeedback] = useState('');
+  const currentTime = getCurrentTimeKey();
 
-  // Group all dated tasks into a Map keyed by YYYY-MM-DD for quick calendar lookup.
-  const tasksByDate = tasks.reduce((map, task) => {
-    if (!task.dueDate) return map;
-    const list = map.get(task.dueDate) ?? [];
-    list.push(task);
-    map.set(task.dueDate, list);
-    return map;
-  }, new Map());
-
-  const selectedDayTasks = sortTasksByDeadline(tasksByDate.get(selectedDate) ?? []);
+  // Match tasks to the selected date without keeping a second calendar task array in state.
+  const selectedDayTasks = sortTasksByDeadline(
+    tasks.filter((task) => task.dueDate === selectedDate)
+  );
 
   function handleSelectDate(dateKey) {
     setSelectedDate(dateKey);
@@ -37,6 +32,12 @@ export function CalendarView({ tasks, todayKey, onAddTask, onUpdateTask, onDelet
   function handleJumpToday() {
     setSelectedDate(todayKey);
     setMonthKey(`${todayKey.slice(0, 7)}-01`);
+  }
+
+  function handleChangeMonth(offset) {
+    const nextMonth = moveMonth(monthKey, offset);
+    setMonthKey(nextMonth);
+    setSelectedDate(nextMonth);
   }
 
   function handleSaveTask(draft) {
@@ -69,13 +70,6 @@ export function CalendarView({ tasks, todayKey, onAddTask, onUpdateTask, onDelet
           </h1>
           <p className="page-subtitle">See deadlines by date and plan study sessions.</p>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => setFormTask({ dueDate: selectedDate, type: 'study' })}
-        >
-          + Add Study Session
-        </button>
       </div>
 
       {feedback && (
@@ -102,15 +96,17 @@ export function CalendarView({ tasks, todayKey, onAddTask, onUpdateTask, onDelet
           monthKey={monthKey}
           selectedDate={selectedDate}
           todayKey={todayKey}
-          tasksByDate={tasksByDate}
+          currentTime={currentTime}
+          tasks={tasks}
           onSelectDate={handleSelectDate}
-          onChangeMonth={(offset) => setMonthKey((prev) => moveMonth(prev, offset))}
+          onChangeMonth={handleChangeMonth}
           onJumpToday={handleJumpToday}
         />
 
         <DailyTasks
           selectedDate={selectedDate}
           todayKey={todayKey}
+          currentTime={currentTime}
           tasks={selectedDayTasks}
           onToggle={onToggleTask}
           onEdit={(task) => setFormTask(task)}

@@ -1,15 +1,23 @@
 import { useState } from 'react';
 import { PRIORITIES, TASK_TYPES } from '../../data/mockData.js';
-import { formatDisplayDate, isOverdue } from '../../utils/dateUtils.js';
+import { formatDisplayDate, getTaskDeadlineStatus } from '../../utils/dateUtils.js';
+
+function getStatusLabel(status) {
+  if (status === 'dueToday') return 'Due today';
+  if (status === 'overdue') return 'Overdue';
+  if (status === 'completed') return 'Completed';
+  return 'Pending';
+}
 
 /**
  * Displays all tasks and study sessions scheduled on the selected calendar date.
  * Owner: Zheng Chengchao
- * Props: { selectedDate, todayKey, tasks, onToggle, onEdit, onDelete, onAddStudySession }
+ * Props: { selectedDate, todayKey, currentTime, tasks, onToggle, onEdit, onDelete, onAddStudySession }
  */
 export function DailyTasks({
   selectedDate,
   todayKey,
+  currentTime,
   tasks,
   onToggle,
   onEdit,
@@ -37,7 +45,7 @@ export function DailyTasks({
         </div>
 
         <button type="button" className="btn btn-light btn-sm" onClick={onAddStudySession}>
-          + Study Session
+          + Add Study Session
         </button>
       </div>
 
@@ -45,21 +53,18 @@ export function DailyTasks({
       {tasks.length === 0 ? (
         <div className="daily-empty">
           <p>No assignments or study sessions scheduled for this day.</p>
-          <button type="button" className="btn btn-light btn-sm" onClick={onAddStudySession}>
-            Plan a study session
-          </button>
         </div>
       ) : (
         <ul className="daily-list">
           {tasks.map((task) => {
-            const overdue = isOverdue(task, todayKey);
+            const status = getTaskDeadlineStatus(task, todayKey, currentTime);
             return (
               <li key={task.id} className={`daily-item ${task.completed ? 'is-completed' : ''}`}>
                 <div className="daily-item-main">
                   <input
                     type="checkbox"
                     checked={task.completed}
-                    aria-label={`Mark "${task.title}" as ${task.completed ? 'pending' : 'completed'}`}
+                    aria-label={`Mark "${task.title}" as ${task.completed ? 'active' : 'completed'}`}
                     onChange={() => onToggle(task.id)}
                   />
                   <div className="daily-item-text">
@@ -69,7 +74,7 @@ export function DailyTasks({
                       <span>{TASK_TYPES[task.type]}</span>
                       <span>{PRIORITIES[task.priority]}</span>
                       {task.time && <span>{task.time}</span>}
-                      {overdue && <span className="daily-overdue">Overdue</span>}
+                      <span className={`daily-status is-${status}`}>{getStatusLabel(status)}</span>
                     </div>
                   </div>
                 </div>

@@ -33,6 +33,13 @@ export function isValidTime(time) {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
 }
 
+/** Formats a JavaScript Date object as a local 24-hour HH:MM string. */
+export function getCurrentTimeKey(date = new Date()) {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours}:${minutes}`;
+}
+
 /** Returns a new YYYY-MM-DD key shifted by the given number of days. */
 export function addDays(key, offset) {
   const date = parseDateKey(key);
@@ -76,7 +83,31 @@ export function getMonthGrid(monthKey) {
   });
 }
 
-/** A task is overdue only when it is incomplete and has a due date strictly before today. */
-export function isOverdue(task, todayKey) {
-  return !task.completed && Boolean(task.dueDate) && task.dueDate < todayKey;
+/**
+ * Returns the task's mutually exclusive deadline status using local date and time keys.
+ * Active is an umbrella filter for every status except completed.
+ */
+export function getTaskDeadlineStatus(task, todayKey, currentTime = getCurrentTimeKey()) {
+  if (task.completed) {
+    return 'completed';
+  }
+
+  if (!task.dueDate || task.dueDate > todayKey) {
+    return 'pending';
+  }
+
+  if (task.dueDate < todayKey) {
+    return 'overdue';
+  }
+
+  if (task.time && task.time < currentTime) {
+    return 'overdue';
+  }
+
+  return 'dueToday';
+}
+
+/** A completed or undated task is never overdue. */
+export function isOverdue(task, todayKey, currentTime = getCurrentTimeKey()) {
+  return getTaskDeadlineStatus(task, todayKey, currentTime) === 'overdue';
 }

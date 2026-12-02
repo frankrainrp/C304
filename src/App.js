@@ -15,8 +15,8 @@ import { getTodayKey } from './utils/dateUtils.js';
  * source of truth: updating or completing a task immediately reflects across all views.
  */
 export default function App() {
-  // Capture today's local YYYY-MM-DD key once on mount for consistent overdue/today checks.
-  const [todayKey] = useState(() => getTodayKey());
+  // Recalculate the local date whenever React renders the application.
+  const todayKey = getTodayKey();
   const [activeView, setActiveView] = useState('tasks');
 
   // Lazy initializers populate realistic CA1 mock data once when the app starts.
@@ -24,7 +24,7 @@ export default function App() {
   const [notes, setNotes] = useState(() => createInitialNotes(todayKey));
 
   // Derived count passed to Navigation rather than stored in duplicate state.
-  const pendingCount = tasks.filter((task) => !task.completed).length;
+  const activeCount = tasks.filter((task) => !task.completed).length;
 
   // --- Immutable task CRUD handlers passed down via props ---
   function handleAddTask(newTask) {
@@ -60,7 +60,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <Navigation activeView={activeView} onSelectView={setActiveView} pendingCount={pendingCount} />
+      <Navigation activeView={activeView} onSelectView={setActiveView} activeCount={activeCount} />
 
       <main className="app-main">
         {/* Conditional rendering displays the currently selected workspace view */}

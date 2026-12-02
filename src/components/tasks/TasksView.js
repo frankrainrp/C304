@@ -1,20 +1,24 @@
 import { useState } from 'react';
 import { MODULES } from '../../data/mockData.js';
-import { formatDisplayDate, isOverdue } from '../../utils/dateUtils.js';
-import { filterTasks, sortTasksByDeadline } from '../../utils/taskUtils.js';
-import { TaskCard } from './TaskCard.js';
+import { formatDisplayDate, getCurrentTimeKey } from '../../utils/dateUtils.js';
+import { filterTasks, getTaskStatusCounts, sortTasks } from '../../utils/taskUtils.js';
+import { TaskList } from "./TaskList.js";
 import { TaskFilters } from './TaskFilters.js';
 import { TaskForm } from './TaskForm.js';
+import { TaskSummary } from "./TaskSummary.js";
 
 const DEFAULT_FILTERS = {
   search: '',
   module: 'all',
   priority: 'all',
-  status: 'all',
+  status: 'active',
+  sortBy: 'deadline',
 };
 
 const RAIL_VIEWS = [
-  { id: 'pending', label: 'Active' },
+  { id: 'active', label: 'Active' },
+  { id: 'pending', label: 'Pending' },
+  { id: 'dueToday', label: 'Due today' },
   { id: 'overdue', label: 'Overdue' },
   { id: 'all', label: 'All tasks' },
   { id: 'completed', label: 'Completed' },
@@ -26,33 +30,26 @@ const RAIL_VIEWS = [
  * Props: { tasks, todayKey, onAddTask, onUpdateTask, onDeleteTask, onToggleTask }
  */
 export function TasksView({ tasks, todayKey, onAddTask, onUpdateTask, onDeleteTask, onToggleTask }) {
-  // Default to showing active (pending) tasks so students immediately focus on upcoming work.
-  const [filters, setFilters] = useState({ ...DEFAULT_FILTERS, status: 'pending' });
+  // Default to all incomplete tasks, sorted by deadline.
+  const [filters, setFilters] = useState({ ...DEFAULT_FILTERS });
   const [editingTask, setEditingTask] = useState(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const currentTime = getCurrentTimeKey();
 
-  // Compute live counts for the sidebar view buttons and progress bars.
-  const counts = {
-    all: tasks.length,
-    pending: tasks.filter((t) => !t.completed).length,
-    overdue: tasks.filter((t) => isOverdue(t, todayKey)).length,
-    completed: tasks.filter((t) => t.completed).length,
-  };
-
-  const overallPercent = counts.all === 0 ? 0 : Math.round((counts.completed / counts.all) * 100);
-  const todayTasks = tasks.filter((t) => t.dueDate === todayKey);
-  const todayDone = todayTasks.filter((t) => t.completed).length;
-  const todayPercent = todayTasks.length === 0 ? 0 : Math.round((todayDone / todayTasks.length) * 100);
+  // Derive live sidebar counts from the shared status utility.
+  const counts = getTaskStatusCounts(tasks, todayKey, currentTime);
 
   const hasActiveFilters =
     filters.search.trim() !== '' ||
     filters.module !== 'all' ||
     filters.priority !== 'all' ||
-    filters.status !== 'pending';
+    filters.status !== 'active' ||
+    filters.sortBy !== 'deadline';
 
-  // Apply filter predicates first, then sort matching tasks by deadline and priority.
-  const visibleTasks = sortTasksByDeadline(filterTasks(tasks, filters, todayKey));
+  // Apply combined filters first, then sort a copied array using the selected order.
+  const filteredTasks = filterTasks(tasks, filters, todayKey, currentTime);
+  const visibleTasks = sortTasks(filteredTasks, filters.sortBy);
 
   function handleSaveTask(draft) {
     if (editingTask) {
@@ -78,6 +75,22 @@ export function TasksView({ tasks, todayKey, onAddTask, onUpdateTask, onDeleteTa
     setEditingTask(null);
     setShowCreateForm(true);
     setFeedback('');
+  }
+
+  function handleEditTask(selectedTask) {
+    setShowCreateForm(false);
+    setEditingTask(selectedTask);
+  }
+
+  function handleShowAllTasks() {
+    setFilters({
+      ...DEFAULT_FILTERS,
+      status: "all"
+    });
+  }
+
+  function handleResetFilters() {
+    setFilters({ ...DEFAULT_FILTERS });
   }
 
   const activeTitle = RAIL_VIEWS.find((v) => v.id === filters.status)?.label ?? 'Tasks';
@@ -112,27 +125,10 @@ export function TasksView({ tasks, todayKey, onAddTask, onUpdateTask, onDeleteTa
             })}
           </div>
         </div>
-
-        <div className="rail-section">
-          <p className="rail-heading">Task summary</p>
-          <p className="rail-big-percent">{overallPercent}%</p>
-          <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${overallPercent}%` }} />
-          </div>
-          <p className="rail-tally">
-            {counts.completed} of {counts.all} completed
-          </p>
-        </div>
-
-        <div className="rail-section">
-          <p className="rail-heading">Today’s progress</p>
-          <p className="rail-today-text">
-            {todayDone} of {todayTasks.length} done ({todayPercent}%)
-          </p>
-          <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${todayPercent}%` }} />
-          </div>
-        </div>
+        <TaskSummary
+          tasks={tasks}
+          todayKey={todayKey}
+        />
       </aside>
 
       {/* Right main column: header, module chips, form, filters, and task list */}
@@ -207,52 +203,21 @@ export function TasksView({ tasks, todayKey, onAddTask, onUpdateTask, onDeleteTa
         <TaskFilters
           filters={filters}
           onChange={setFilters}
-          onReset={() => setFilters({ ...DEFAULT_FILTERS, status: 'pending' })}
+          onReset={handleResetFilters}
           hasActiveFilters={hasActiveFilters}
         />
 
-        <div className="list-summary">
-          Showing <strong>{visibleTasks.length}</strong> of <strong>{tasks.length}</strong> tasks
-        </div>
-
-        {/* Distinguish between an empty workspace and a filter with zero matches */}
-        {tasks.length === 0 ? (
-          <div className="card empty-state">
-            <h2>No tasks yet</h2>
-            <p>Create your first assignment or study session to start organising your workload.</p>
-            <button type="button" className="btn btn-primary" onClick={openCreateForm}>
-              + Add your first task
-            </button>
-          </div>
-        ) : visibleTasks.length === 0 ? (
-          <div className="card empty-state">
-            <h2>No matching tasks</h2>
-            <p>No tasks match your current view or filter selection.</p>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setFilters({ ...DEFAULT_FILTERS, status: 'all' })}
-            >
-              Show all tasks
-            </button>
-          </div>
-        ) : (
-          <div className="stack-list">
-            {visibleTasks.map((task) => (
-              <TaskCard
-                key={task.id}
-                task={task}
-                todayKey={todayKey}
-                onToggle={onToggleTask}
-                onEdit={(selected) => {
-                  setShowCreateForm(false);
-                  setEditingTask(selected);
-                }}
-                onDelete={handleDelete}
-              />
-            ))}
-          </div>
-        )}
+        <TaskList
+          tasks={tasks}
+          visibleTasks={visibleTasks}
+          todayKey={todayKey}
+          currentTime={currentTime}
+          onToggle={onToggleTask}
+          onEdit={handleEditTask}
+          onDelete={handleDelete}
+          onAddTask={openCreateForm}
+          onShowAll={handleShowAllTasks}
+        />
       </div>
     </section>
   );

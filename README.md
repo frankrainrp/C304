@@ -44,10 +44,10 @@ BiTo aims to support planning and organisation; it does not claim to prevent bur
 
 | View | Core CA1 features | Owner |
 | --- | --- | --- |
-| Tasks | Add, edit, delete and complete assignments; search; filter by module, priority and status; sort by deadline; show overdue and empty states; shared task state and Tasks–Calendar integration | Zheng Chengchao |
-| Calendar | Monthly view, previous/next month, selected date, daily tasks, create study sessions, edit existing dated tasks | Zheng Chengchao |
+| Tasks | Add, edit, delete and complete assignments or study sessions; validated controlled form; search title, module and description; combine module, priority and status filters; sort by deadline, priority or title; reset/show-all actions; consistent deadline statuses and empty states | Zheng Chengchao |
+| Calendar | Monthly view with previous/next/Today navigation, adjacent-month dates, selected-day agenda, status legend and task indicators; create study sessions; edit, reschedule, complete and delete dated tasks through shared task state | Zheng Chengchao |
 | Notes | Add, edit and delete plain-text notes; module categories; search; validation and empty states | Paul Chin |
-| Dashboard | Total, completed, pending and overdue tasks; completion rate; upcoming deadlines; module progress bars; shared navigation bar | Feng Kaiduo |
+| Dashboard | Total, completed, active and overdue tasks; completion rate; upcoming deadlines; module progress bars; shared navigation bar | Feng Kaiduo |
 
 ## 7. Component tree
 
@@ -55,9 +55,11 @@ BiTo aims to support planning and organisation; it does not claim to prevent bur
 App
 ├── Navigation
 ├── TasksView
+│   ├── TaskSummary
 │   ├── TaskFilters
 │   ├── TaskForm
-│   └── TaskCard (repeated)
+│   └── TaskList
+│       └── TaskCard (repeated)
 ├── CalendarView
 │   ├── MonthGrid
 │   ├── DailyTasks
@@ -112,15 +114,19 @@ C304/
 │   ├── data/
 │   │   └── mockData.js             # Sample RP tasks, notes, modules and constants
 │   ├── utils/
-│   │   ├── dateUtils.js            # Date keys, calendar grid and overdue helpers
-│   │   └── taskUtils.js            # Sorting, filtering, validation and dashboard stats
+│   │   ├── dateUtils.js            # Local date/time keys, calendar grid and shared deadline statuses
+│   │   ├── taskUtils.js            # Task sorting, filtering, status counts and validation
+│   │   ├── noteUtils.js            # Note validation
+│   │   └── dashboardUtils.js       # Dashboard statistics and module progress
 │   └── components/
 │       ├── Navigation.js           # Top header bar and view tabs
 │       ├── tasks/
 │       │   ├── TasksView.js        # Tasks page, filters, list and empty states
-│       │   ├── TaskFilters.js      # Search, module, priority and status filters
+│       │   ├── TaskFilters.js      # Controlled search, module, priority, status and sort controls
 │       │   ├── TaskForm.js         # Reusable task/study session form with validation
-│       │   └── TaskCard.js         # Task item row with completion and delete confirmation
+│       │   ├── TaskList.js         # Result count, empty states and task-card list
+│       │   ├── TaskSummary.js      # Overall and today completion progress
+│       │   └── TaskCard.js         # Task item row with status, completion and delete confirmation
 │       ├── calendar/
 │       │   ├── CalendarView.js     # Monthly calendar and daily schedule coordinator
 │       │   ├── MonthGrid.js        # Interactive monthly date grid

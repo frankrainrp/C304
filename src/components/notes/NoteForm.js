@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MODULES } from '../../data/mockData.js';
-import { validateNote } from '../../utils/taskUtils.js';
+import { validateNote } from '../../utils/noteUtils.js';
 
 /**
  * Controlled form for creating or editing a plain-text revision note.
@@ -45,9 +45,6 @@ export function NoteForm({ initialNote, todayKey, onSave, onCancel }) {
     <form className="card form-panel" onSubmit={handleSubmit} noValidate>
       <div className="form-header">
         <h2>{isEditing ? 'Edit note' : 'New note'}</h2>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>
-          Cancel
-        </button>
       </div>
 
       <div className="form-grid">

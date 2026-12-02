@@ -1,7 +1,7 @@
 import { MODULES, PRIORITIES } from '../../data/mockData.js';
 
 /**
- * Controlled filter bar for searching and narrowing tasks by module, priority, and status.
+ * Controlled filter bar for searching, filtering, and sorting tasks.
  * Owner: Zheng Chengchao
  * Props: { filters, onChange, onReset, hasActiveFilters }
  */
@@ -62,10 +62,26 @@ export function TaskFilters({ filters, onChange, onReset, hasActiveFilters }) {
           value={filters.status}
           onChange={(e) => updateField('status', e.target.value)}
         >
-          <option value="all">All tasks</option>
+          <option value="all">All statuses</option>
+          <option value="active">Active</option>
           <option value="pending">Pending</option>
+          <option value="dueToday">Due today</option>
           <option value="completed">Completed</option>
           <option value="overdue">Overdue</option>
+        </select>
+      </div>
+
+      <div className="filter-field filter-sort">
+        <label htmlFor="task-sort">Sort by</label>
+        <select
+          id="task-sort"
+          value={filters.sortBy}
+          onChange={(e) => updateField('sortBy', e.target.value)}
+        >
+          <option value="deadline">Deadline</option>
+          <option value="priority">Priority</option>
+          <option value="title-asc">Title (A–Z)</option>
+          <option value="title-desc">Title (Z–A)</option>
         </select>
       </div>
 

@@ -1,168 +1,369 @@
-import { useState } from 'react';
-import { MODULES, PRIORITIES, TASK_TYPES } from '../../data/mockData.js';
-import { validateTask } from '../../utils/taskUtils.js';
+import { useState } from "react";
+import { MODULES, PRIORITIES, TASK_TYPES } from "../../data/mockData.js";
+import {
+  TASK_DESCRIPTION_MAX_LENGTH,
+  TASK_TITLE_MAX_LENGTH,
+  validateTask
+} from "../../utils/taskUtils.js";
 
-/**
- * Controlled form for creating or editing an assignment or study session.
- * Reused by both TasksView and CalendarView.
- * Owner: Zheng Chengchao
- * Props: { initialTask, onSave, onCancel }
- */
 export function TaskForm({ initialTask, onSave, onCancel }) {
-  const isEditing = Boolean(initialTask?.id);
+  const task = initialTask || {};
+  const isEditing = Boolean(task.id);
 
-  // Controlled form state initialized from initialTask (or sensible defaults for new records).
-  const [title, setTitle] = useState(initialTask?.title ?? '');
-  const [module, setModule] = useState(initialTask?.module ?? MODULES[0]);
-  const [type, setType] = useState(initialTask?.type ?? 'assignment');
-  const [dueDate, setDueDate] = useState(initialTask?.dueDate ?? '');
-  const [time, setTime] = useState(initialTask?.time ?? '');
-  const [priority, setPriority] = useState(initialTask?.priority ?? 'med');
-  const [description, setDescription] = useState(initialTask?.description ?? '');
+  // Controlled form inputs
+  const [title, setTitle] = useState(task.title || "");
+  const [module, setModule] = useState(task.module || MODULES[0]);
+  const [type, setType] = useState(task.type || "assignment");
+  const [dueDate, setDueDate] = useState(task.dueDate || "");
+  const [time, setTime] = useState(task.time || "");
+  const [priority, setPriority] = useState(task.priority || "med");
+  const [description, setDescription] = useState(task.description || "");
+
   const [errors, setErrors] = useState({});
 
-  function clearError(field) {
-    if (errors[field]) {
-      setErrors((prev) => ({ ...prev, [field]: undefined }));
-    }
+  // Derived values
+  const isStudySession = type === "study";
+  const errorFields = Object.keys(errors);
+  const titleCountClass = title.length > TASK_TITLE_MAX_LENGTH
+    ? "character-count is-over-limit"
+    : "character-count";
+  const descriptionCountClass = description.length > TASK_DESCRIPTION_MAX_LENGTH
+    ? "character-count is-over-limit"
+    : "character-count";
+
+  let titleDescriptionId = "task-title-count";
+  if (errors.title) {
+    titleDescriptionId = "task-title-error task-title-count";
   }
 
-  function handleSubmit(e) {
-    e.preventDefault();
+  let descriptionDescriptionId = "task-description-count";
+  if (errors.description) {
+    descriptionDescriptionId = "task-description-error task-description-count";
+  }
+
+  let timeDescriptionId = "";
+  if (dueDate === "") {
+    timeDescriptionId = "task-time-hint";
+  }
+  if (errors.time) {
+    timeDescriptionId = timeDescriptionId
+      ? `${timeDescriptionId} task-time-error`
+      : "task-time-error";
+  }
+
+  let formTitle = "New assignment";
+  let submitLabel = "Add assignment";
+
+  if (isEditing) {
+    formTitle = isStudySession ? "Edit study session" : "Edit assignment";
+    submitLabel = "Save changes";
+  } else if (isStudySession) {
+    formTitle = "New study session";
+    submitLabel = "Add study session";
+  }
+
+  // Clear validation errors when an input changes
+  function clearError(field) {
+    setErrors((previousErrors) => {
+      const nextErrors = { ...previousErrors };
+      delete nextErrors[field];
+      return nextErrors;
+    });
+  }
+
+  // Handle input changes
+  function handleTitleChange(event) {
+    setTitle(event.target.value);
+    clearError("title");
+  }
+
+  function handleModuleChange(event) {
+    setModule(event.target.value);
+    clearError("module");
+  }
+
+  function handleTypeChange(event) {
+    setType(event.target.value);
+    clearError("type");
+    clearError("dueDate");
+  }
+
+  function handleDateChange(event) {
+    const selectedDate = event.target.value;
+
+    setDueDate(selectedDate);
+
+    // Time requires a selected date
+    if (selectedDate === "") {
+      setTime("");
+    }
+
+    clearError("dueDate");
+    clearError("time");
+  }
+
+  function handleTimeChange(event) {
+    setTime(event.target.value);
+    clearError("time");
+  }
+
+  function handlePriorityChange(event) {
+    setPriority(event.target.value);
+    clearError("priority");
+  }
+
+  function handleDescriptionChange(event) {
+    setDescription(event.target.value);
+    clearError("description");
+  }
+
+  // Handle form submission
+  function handleSubmit(event) {
+    event.preventDefault();
 
     const draft = {
-      id: initialTask?.id ?? `task-${Date.now()}`,
-      title: title.trim(),
+      id: isEditing ? task.id : `task-${Date.now()}`,
+      title,
       module,
       type,
-      dueDate: dueDate.trim(),
-      time: time.trim(),
+      dueDate,
+      time,
       priority,
-      completed: initialTask?.completed ?? false,
-      description: description.trim(),
+      completed: isEditing ? task.completed : false,
+      description
     };
 
-    // Validate before passing the cleaned record back to the parent state handler.
     const nextErrors = validateTask(draft);
+
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       return;
     }
 
-    onSave(draft);
+    const savedTask = {
+      ...draft,
+      title: title.trim(),
+      description: description.trim()
+    };
+
+    onSave(savedTask);
   }
 
   return (
-    <form className="card form-panel" onSubmit={handleSubmit} noValidate>
+    <form
+      className="card form-panel"
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <div className="form-header">
-        <h2>{isEditing ? 'Edit task' : type === 'study' ? 'New study session' : 'New task'}</h2>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>
-          Cancel
-        </button>
+        <h2>{formTitle}</h2>
       </div>
 
+      {errorFields.length > 0 && (
+        <div className="form-error-summary" role="alert" aria-labelledby="task-error-summary-title">
+          <p id="task-error-summary-title">Please correct the following:</p>
+          <ul>
+            {errorFields.map((field) => (
+              <li key={field}>{errors[field]}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="form-grid">
+        {/* Task title */}
         <div className="form-field form-span-2">
-          <label htmlFor="task-title">Title *</label>
+          <label htmlFor="task-title">
+            {isStudySession ? "Study session title *" : "Assignment title *"}
+          </label>
+
           <input
             id="task-title"
             type="text"
             value={title}
-            placeholder="e.g. Complete C304 CA1 report"
-            onChange={(e) => {
-              setTitle(e.target.value);
-              clearError('title');
-            }}
+            className={errors.title ? "is-invalid" : ""}
+            aria-invalid={Boolean(errors.title)}
+            aria-describedby={titleDescriptionId}
+            placeholder={
+              isStudySession
+                ? "e.g. Revise React components"
+                : "e.g. Complete C304 CA1 report"
+            }
+            onChange={handleTitleChange}
           />
-          {errors.title && <p className="field-error">{errors.title}</p>}
+
+          {errors.title && (
+            <p id="task-title-error" className="field-error">{errors.title}</p>
+          )}
+
+          <p id="task-title-count" className={titleCountClass} aria-live="polite">
+            {title.length} / {TASK_TITLE_MAX_LENGTH} characters
+          </p>
         </div>
 
+        {/* Module */}
         <div className="form-field">
           <label htmlFor="task-module">Module</label>
-          <select id="task-module" value={module} onChange={(e) => setModule(e.target.value)}>
+
+          <select
+            id="task-module"
+            value={module}
+            className={errors.module ? "is-invalid" : ""}
+            aria-invalid={Boolean(errors.module)}
+            aria-describedby={errors.module ? "task-module-error" : undefined}
+            onChange={handleModuleChange}
+          >
             {MODULES.map((mod) => (
               <option key={mod} value={mod}>
                 {mod}
               </option>
             ))}
           </select>
+
+          {errors.module && (
+            <p id="task-module-error" className="field-error">{errors.module}</p>
+          )}
         </div>
 
+        {/* Task type */}
         <div className="form-field">
           <label htmlFor="task-type">Type</label>
+
           <select
             id="task-type"
             value={type}
-            onChange={(e) => {
-              setType(e.target.value);
-              clearError('dueDate');
-            }}
+            className={errors.type ? "is-invalid" : ""}
+            aria-invalid={Boolean(errors.type)}
+            aria-describedby={errors.type ? "task-type-error" : undefined}
+            onChange={handleTypeChange}
           >
-            {Object.entries(TASK_TYPES).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
+            {Object.keys(TASK_TYPES).map((taskType) => (
+              <option key={taskType} value={taskType}>
+                {TASK_TYPES[taskType]}
               </option>
             ))}
           </select>
+
+          {errors.type && (
+            <p id="task-type-error" className="field-error">{errors.type}</p>
+          )}
         </div>
 
+        {/* Due date or study date */}
         <div className="form-field">
-          <label htmlFor="task-date">Due date {type === 'study' ? '*' : ''}</label>
+          <label htmlFor="task-date">
+            {isStudySession
+              ? "Study date *"
+              : "Due date (optional)"}
+          </label>
+
           <input
             id="task-date"
             type="date"
             value={dueDate}
-            onChange={(e) => {
-              setDueDate(e.target.value);
-              clearError('dueDate');
-              clearError('time');
-            }}
+            className={errors.dueDate ? "is-invalid" : ""}
+            aria-invalid={Boolean(errors.dueDate)}
+            aria-describedby={errors.dueDate ? "task-date-error" : undefined}
+            onChange={handleDateChange}
           />
-          {errors.dueDate && <p className="field-error">{errors.dueDate}</p>}
+
+          {errors.dueDate && (
+            <p id="task-date-error" className="field-error">{errors.dueDate}</p>
+          )}
         </div>
 
+        {/* Time */}
         <div className="form-field">
-          <label htmlFor="task-time">Time (optional)</label>
+          <label htmlFor="task-time">
+            {isStudySession
+              ? "Study time (optional)"
+              : "Time (optional)"}
+          </label>
+
           <input
             id="task-time"
             type="time"
             value={time}
-            onChange={(e) => {
-              setTime(e.target.value);
-              clearError('time');
-            }}
+            disabled={dueDate === ""}
+            className={errors.time ? "is-invalid" : ""}
+            aria-invalid={Boolean(errors.time)}
+            aria-describedby={timeDescriptionId || undefined}
+            onChange={handleTimeChange}
           />
-          {errors.time && <p className="field-error">{errors.time}</p>}
+
+          {dueDate === "" && (
+            <p id="task-time-hint" className="field-hint">
+              Select a date before setting a time.
+            </p>
+          )}
+
+          {errors.time && (
+            <p id="task-time-error" className="field-error">{errors.time}</p>
+          )}
         </div>
 
+        {/* Priority */}
         <div className="form-field">
           <label htmlFor="task-priority">Priority</label>
-          <select id="task-priority" value={priority} onChange={(e) => setPriority(e.target.value)}>
-            {Object.entries(PRIORITIES).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
+
+          <select
+            id="task-priority"
+            value={priority}
+            className={errors.priority ? "is-invalid" : ""}
+            aria-invalid={Boolean(errors.priority)}
+            aria-describedby={errors.priority ? "task-priority-error" : undefined}
+            onChange={handlePriorityChange}
+          >
+            {Object.keys(PRIORITIES).map((level) => (
+              <option key={level} value={level}>
+                {PRIORITIES[level]}
               </option>
             ))}
           </select>
+
+          {errors.priority && (
+            <p id="task-priority-error" className="field-error">{errors.priority}</p>
+          )}
         </div>
 
+        {/* Description */}
         <div className="form-field form-span-2">
           <label htmlFor="task-description">Description</label>
+
           <textarea
             id="task-description"
             rows={3}
             value={description}
+            className={errors.description ? "is-invalid" : ""}
+            aria-invalid={Boolean(errors.description)}
+            aria-describedby={descriptionDescriptionId}
             placeholder="Add details, deliverables, or study topics..."
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={handleDescriptionChange}
           />
+
+          {errors.description && (
+            <p id="task-description-error" className="field-error">{errors.description}</p>
+          )}
+
+          <p id="task-description-count" className={descriptionCountClass} aria-live="polite">
+            {description.length} / {TASK_DESCRIPTION_MAX_LENGTH} characters
+          </p>
         </div>
       </div>
 
       <div className="form-actions">
-        <button type="submit" className="btn btn-primary">
-          {isEditing ? 'Save changes' : 'Add task'}
+        <button
+          type="submit"
+          className="btn btn-primary"
+        >
+          {submitLabel}
         </button>
-        <button type="button" className="btn btn-secondary" onClick={onCancel}>
+
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={onCancel}
+        >
           Cancel
         </button>
       </div>

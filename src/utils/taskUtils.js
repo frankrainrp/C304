@@ -1,14 +1,19 @@
 /**
- * Pure task & note business logic: sorting, filtering, form validation, and dashboard metrics.
- * Owner: Feng Kaiduo
+ * Pure task filtering, sorting, and validation helpers.
+ * Original shared utility collection: Feng Kaiduo
+ * Task utility maintenance responsibility: Zheng Chengchao
  */
-import { isOverdue, isValidDateKey, isValidTime } from './dateUtils.js';
+import { MODULES, PRIORITIES, TASK_TYPES } from '../data/mockData.js';
+import { getTaskDeadlineStatus, isValidDateKey, isValidTime } from './dateUtils.js';
 
 const PRIORITY_RANK = { high: 0, med: 1, low: 2 };
 
+export const TASK_TITLE_MAX_LENGTH = 100;
+export const TASK_DESCRIPTION_MAX_LENGTH = 500;
+
 /**
  * Returns a new sorted array without mutating the input:
- * 1. Pending tasks before completed tasks
+ * 1. Active tasks before completed tasks
  * 2. Earlier due dates first (undated tasks placed last)
  * 3. Earlier times first
  * 4. Higher priority first, then alphabetical by title
@@ -32,9 +37,32 @@ export function sortTasksByDeadline(tasks) {
 }
 
 /**
+ * Returns a new sorted array using the selected Tasks view order.
+ */
+export function sortTasks(tasks, sortBy = 'deadline') {
+  if (sortBy === 'priority') {
+    return [...tasks].sort((a, b) => {
+      const priorityCompare = (PRIORITY_RANK[a.priority] ?? 3) - (PRIORITY_RANK[b.priority] ?? 3);
+      if (priorityCompare !== 0) return priorityCompare;
+      return a.title.localeCompare(b.title);
+    });
+  }
+
+  if (sortBy === 'title-asc') {
+    return [...tasks].sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  if (sortBy === 'title-desc') {
+    return [...tasks].sort((a, b) => b.title.localeCompare(a.title));
+  }
+
+  return sortTasksByDeadline(tasks);
+}
+
+/**
  * Filters tasks by search text, module, priority, and completion/overdue status.
  */
-export function filterTasks(tasks, filters, todayKey) {
+export function filterTasks(tasks, filters, todayKey, currentTime) {
   const query = (filters.search || '').trim().toLowerCase();
 
   return tasks.filter((task) => {
@@ -44,17 +72,16 @@ export function filterTasks(tasks, filters, todayKey) {
     if (filters.priority && filters.priority !== 'all' && task.priority !== filters.priority) {
       return false;
     }
-    if (filters.status === 'pending' && task.completed) {
+    const status = getTaskDeadlineStatus(task, todayKey, currentTime);
+
+    if (filters.status === 'active' && status === 'completed') {
       return false;
     }
-    if (filters.status === 'completed' && !task.completed) {
-      return false;
-    }
-    if (filters.status === 'overdue' && !isOverdue(task, todayKey)) {
+    if (filters.status !== 'all' && filters.status !== 'active' && filters.status !== status) {
       return false;
     }
     if (query) {
-      const haystack = `${task.title} ${task.module} ${task.description}`.toLowerCase();
+      const haystack = `${task.title || ''} ${task.module || ''} ${task.description || ''}`.toLowerCase();
       if (!haystack.includes(query)) {
         return false;
       }
@@ -64,18 +91,63 @@ export function filterTasks(tasks, filters, todayKey) {
 }
 
 /**
+ * Derives sidebar counts from the same status calculation used by filters and cards.
+ */
+export function getTaskStatusCounts(tasks, todayKey, currentTime) {
+  return tasks.reduce(
+    (counts, task) => {
+      const status = getTaskDeadlineStatus(task, todayKey, currentTime);
+      counts.all += 1;
+
+      if (status === 'completed') {
+        counts.completed += 1;
+      } else {
+        counts.active += 1;
+
+        if (status === 'pending') counts.pending += 1;
+        if (status === 'dueToday') counts.dueToday += 1;
+        if (status === 'overdue') counts.overdue += 1;
+      }
+
+      return counts;
+    },
+    { all: 0, active: 0, pending: 0, dueToday: 0, overdue: 0, completed: 0 }
+  );
+}
+
+/**
  * Validates a task or study session draft and returns field-level error messages.
  * An empty object indicates the draft is valid.
  */
 export function validateTask(draft) {
   const errors = {};
-  const title = (draft.title || '').trim();
-  const dueDate = (draft.dueDate || '').trim();
-  const time = (draft.time || '').trim();
+  const title = String(draft.title || '');
+  const description = String(draft.description || '');
+  const dueDate = String(draft.dueDate || '').trim();
+  const time = String(draft.time || '').trim();
 
-  if (!title) {
+  if (!title.trim()) {
     errors.title = 'Enter a task title.';
+  } else if (title.length > TASK_TITLE_MAX_LENGTH) {
+    errors.title = `Keep the title within ${TASK_TITLE_MAX_LENGTH} characters.`;
   }
+
+  if (description.length > TASK_DESCRIPTION_MAX_LENGTH) {
+    errors.description = `Keep the description within ${TASK_DESCRIPTION_MAX_LENGTH} characters.`;
+  }
+
+  if (!MODULES.includes(draft.module)) {
+    errors.module = 'Select a valid module.';
+  }
+
+  if (!Object.keys(PRIORITIES).includes(draft.priority)) {
+    errors.priority = 'Select a valid priority.';
+  }
+
+  if (!Object.keys(TASK_TYPES).includes(draft.type)) {
+    errors.type = 'Select a valid task type.';
+  }
+
   // Study sessions appear on the calendar, so a date is mandatory for type='study'.
   if (draft.type === 'study' && !dueDate) {
     errors.dueDate = 'Select a date for a study session.';
@@ -91,61 +163,4 @@ export function validateTask(draft) {
   }
 
   return errors;
-}
-
-/**
- * Validates a plain-text note draft and returns field-level error messages.
- */
-export function validateNote(draft) {
-  const errors = {};
-  if (!(draft.title || '').trim()) {
-    errors.title = 'Enter a note title.';
-  }
-  if (!(draft.content || '').trim()) {
-    errors.content = 'Enter some revision notes before saving.';
-  }
-  return errors;
-}
-
-/**
- * Derives all Dashboard summary metrics from the shared tasks and notes arrays,
- * ensuring metrics never go out of sync with edits in other views.
- */
-export function computeDashboardStats(tasks, notes, todayKey) {
-  const total = tasks.length;
-  const completed = tasks.filter((task) => task.completed).length;
-  const pending = total - completed;
-  const overdue = tasks.filter((task) => isOverdue(task, todayKey)).length;
-  const dueToday = tasks.filter((task) => !task.completed && task.dueDate === todayKey).length;
-  const completionRate = total === 0 ? 0 : Math.round((completed / total) * 100);
-
-  // Show the top 5 pending tasks ordered by earliest deadline.
-  const upcoming = sortTasksByDeadline(tasks.filter((task) => !task.completed)).slice(0, 5);
-
-  // Aggregate total and completed counts per module using reduce().
-  const moduleMap = tasks.reduce((acc, task) => {
-    const key = task.module || 'General';
-    const entry = acc.get(key) ?? { module: key, total: 0, completed: 0 };
-    entry.total += 1;
-    if (task.completed) entry.completed += 1;
-    acc.set(key, entry);
-    return acc;
-  }, new Map());
-
-  const byModule = [...moduleMap.values()].map((entry) => ({
-    ...entry,
-    percent: entry.total === 0 ? 0 : Math.round((entry.completed / entry.total) * 100),
-  }));
-
-  return {
-    total,
-    completed,
-    pending,
-    overdue,
-    dueToday,
-    completionRate,
-    upcoming,
-    byModule,
-    totalNotes: notes.length,
-  };
 }

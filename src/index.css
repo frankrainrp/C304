@@ -409,6 +409,10 @@ body {
   flex: 1 1 220px;
 }
 
+.filter-sort {
+  min-width: 155px;
+}
+
 .filter-field label,
 .form-field label {
   font-size: 0.75rem;
@@ -455,6 +459,24 @@ textarea:focus {
   color: var(--deep);
 }
 
+.form-error-summary {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: var(--danger-soft);
+  border-left: 4px solid var(--danger);
+  color: var(--danger);
+}
+
+.form-error-summary p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.form-error-summary ul {
+  margin: 5px 0 0;
+  padding-left: 20px;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -476,6 +498,38 @@ textarea:focus {
   font-size: 0.82rem;
   color: var(--danger);
   font-weight: 600;
+}
+
+.form-field .is-invalid {
+  border-color: var(--danger);
+}
+
+.form-field .is-invalid:focus {
+  outline-color: var(--danger);
+}
+
+.field-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.character-count {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+.character-count.is-over-limit {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.form-field input:disabled {
+  background-color: var(--bg-page);
+  cursor: not-allowed;
+  opacity: 0.7;
 }
 
 .form-actions {
@@ -585,8 +639,8 @@ textarea:focus {
 }
 
 .badge-today {
-  background: var(--accent);
-  color: #ffffff;
+  background: #fff4dc;
+  color: #946200;
 }
 
 .task-desc {
@@ -612,6 +666,14 @@ textarea:focus {
   display: flex;
   gap: 6px;
   flex-shrink: 0;
+}
+
+.delete-message {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--danger);
+  flex-basis: 100%;
 }
 
 /* Empty states */
@@ -709,6 +771,7 @@ textarea:focus {
 
 .calendar-cell.is-today {
   border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .calendar-cell.is-selected {
@@ -723,7 +786,6 @@ textarea:focus {
 }
 
 .cell-dot {
-  align-self: flex-end;
   font-size: 0.7rem;
   font-weight: 700;
   padding: 1px 6px;
@@ -731,14 +793,77 @@ textarea:focus {
   color: var(--deep);
 }
 
+.cell-indicators {
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cell-completed {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--success);
+}
+
 .cell-dot.is-overdue {
   background: var(--danger);
   color: #ffffff;
 }
 
-.calendar-cell.is-selected .cell-dot {
+.calendar-cell.is-selected .cell-dot,
+.calendar-cell.is-selected .cell-completed {
   background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 12px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.calendar-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-swatch {
+  width: 15px;
+  height: 15px;
+  background: var(--bg-subtle);
+}
+
+.legend-today {
+  border: 2px solid var(--accent);
+}
+
+.legend-selected {
+  background: var(--navy);
+  border: 1px solid var(--deep);
+}
+
+.legend-badge,
+.legend-completed {
+  min-width: 18px;
+  padding: 1px 4px;
+  text-align: center;
+  font-weight: 700;
+  background: var(--bg-soft);
+  color: var(--deep);
+}
+
+.legend-overdue {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.legend-completed {
+  color: var(--success);
 }
 
 .navy-panel {
@@ -831,9 +956,24 @@ textarea:focus {
   margin-top: 3px;
 }
 
-.daily-overdue {
-  color: #ffb3c0;
+.daily-status {
   font-weight: 700;
+}
+
+.daily-status.is-pending {
+  color: #d5e5ef;
+}
+
+.daily-status.is-dueToday {
+  color: #a9d6ff;
+}
+
+.daily-status.is-overdue {
+  color: #ffb3c0;
+}
+
+.daily-status.is-completed {
+  color: #a7e3bc;
 }
 
 .daily-item-actions {
