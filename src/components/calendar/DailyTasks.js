@@ -37,7 +37,7 @@ export function DailyTasks({
         </div>
 
         <button type="button" className="btn btn-light btn-sm" onClick={onAddStudySession}>
-          + Study Session
+          + Add Study Session
         </button>
       </div>
 
@@ -45,9 +45,6 @@ export function DailyTasks({
       {tasks.length === 0 ? (
         <div className="daily-empty">
           <p>No assignments or study sessions scheduled for this day.</p>
-          <button type="button" className="btn btn-light btn-sm" onClick={onAddStudySession}>
-            Plan a study session
-          </button>
         </div>
       ) : (
         <ul className="daily-list">

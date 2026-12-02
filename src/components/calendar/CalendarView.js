@@ -69,13 +69,6 @@ export function CalendarView({ tasks, todayKey, onAddTask, onUpdateTask, onDelet
           </h1>
           <p className="page-subtitle">See deadlines by date and plan study sessions.</p>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => setFormTask({ dueDate: selectedDate, type: 'study' })}
-        >
-          + Add Study Session
-        </button>
       </div>
 
       {feedback && (
