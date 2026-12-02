@@ -47,7 +47,7 @@ BiTo aims to support planning and organisation; it does not claim to prevent bur
 | Tasks | Add, edit, delete and complete assignments or study sessions; validated controlled form; search title, module and description; combine module, priority and status filters; sort by deadline, priority or title; reset/show-all actions; consistent deadline statuses and empty states | Zheng Chengchao |
 | Calendar | Monthly view with previous/next/Today navigation, adjacent-month dates, selected-day agenda, status legend and task indicators; create study sessions; edit, reschedule, complete and delete dated tasks through shared task state | Zheng Chengchao |
 | Notes | Add, edit and delete plain-text notes; module categories; search; validation and empty states | Paul Chin |
-| Dashboard | Total, completed, active and overdue tasks; completion rate; upcoming deadlines; module progress bars; shared navigation bar | Feng Kaiduo |
+| Dashboard | Total, completed, active and overdue tasks; module-scoped filtering; completion rate and interactive module progress bars; assignment vs study & priority workload breakdown; inline task completion on upcoming deadlines; recent revision notes; shared navigation bar with `Ctrl+K` global search and delete-undo toast | Feng Kaiduo |
 
 ## 7. Component tree
 
@@ -67,8 +67,14 @@ App
 ├── NotesView
 │   ├── NoteForm
 │   └── NoteCard (repeated)
-└── DashboardView
-    └── StatCard (repeated)
+├── DashboardView
+│   ├── StatCard (repeated)
+│   ├── ModuleProgress
+│   ├── WorkloadBreakdown
+│   ├── UpcomingDeadlines
+│   └── RecentNotesCard
+├── GlobalSearchModal
+└── UndoToast
 ```
 
 ## 8. Technical structure
@@ -117,9 +123,12 @@ C304/
 │   │   ├── dateUtils.js            # Local date/time keys, calendar grid and shared deadline statuses
 │   │   ├── taskUtils.js            # Task sorting, filtering, status counts and validation
 │   │   ├── noteUtils.js            # Note validation
-│   │   └── dashboardUtils.js       # Dashboard statistics and module progress
+│   │   ├── dashboardUtils.js       # Dashboard statistics, module scope, workload and recent notes
+│   │   └── searchUtils.js          # Cross-workspace search across tasks and notes
 │   └── components/
-│       ├── Navigation.js           # Top header bar and view tabs
+│       ├── Navigation.js           # Top header bar, view tabs and global search trigger
+│       ├── GlobalSearchModal.js    # Ctrl+K / click cross-workspace search modal
+│       ├── UndoToast.js            # Transient undo recovery banner for deleted tasks/notes
 │       ├── tasks/
 │       │   ├── TasksView.js        # Tasks page, filters, list and empty states
 │       │   ├── TaskFilters.js      # Controlled search, module, priority, status and sort controls
@@ -136,9 +145,13 @@ C304/
 │       │   ├── NoteForm.js         # Plain-text note form with validation
 │       │   └── NoteCard.js         # Module note card with edit/delete actions
 │       └── dashboard/
-│           ├── DashboardView.js    # Completion progress, module bars and upcoming deadlines
-│           └── StatCard.js         # Reusable summary metric card
-├── tests/                          # Node unit tests for dates, tasks and mock data
+│           ├── DashboardView.js    # Module-scoped workload hub coordinator
+│           ├── StatCard.js         # Reusable summary metric card
+│           ├── ModuleProgress.js   # Completion bar and interactive module progress bars
+│           ├── WorkloadBreakdown.js # Assignment/study ratio and priority distribution
+│           ├── UpcomingDeadlines.js # Next 5 active deadlines with inline completion checkboxes
+│           └── RecentNotesCard.js  # Latest 3 revision notes for the selected module scope
+├── tests/                          # Node unit tests for dates, tasks, dashboard, search and mock data
 ├── docs/
 │   └── screenshots/
 ├── build/                          # Generated CRA production output; not committed
