@@ -1097,3 +1097,15 @@ textarea:focus {
     align-self: flex-end;
   }
 }
+.badge-today {
+  background: #fff4dc;
+  color: #946200;
+}
+
+.delete-message {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--danger);
+  flex-basis: 100%;
+}

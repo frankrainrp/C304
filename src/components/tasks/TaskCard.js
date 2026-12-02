@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { PRIORITIES, TASK_TYPES } from '../../data/mockData.js';
-import { formatDisplayDate, isOverdue } from '../../utils/dateUtils.js';
+import { useState } from "react";
+import { PRIORITIES, TASK_TYPES } from "../../data/mockData.js";
+import { formatDisplayDate, isOverdue } from "../../utils/dateUtils.js";
 
 /**
  * Displays a single task or study session with completion toggle, edit, and inline delete confirmation.
@@ -10,67 +10,145 @@ import { formatDisplayDate, isOverdue } from '../../utils/dateUtils.js';
 export function TaskCard({ task, todayKey, onToggle, onEdit, onDelete }) {
   // Local state prevents accidental one-click deletion by prompting Confirm / Keep inline.
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // Derived values
   const overdue = isOverdue(task, todayKey);
-  const dateLabel = task.dueDate ? formatDisplayDate(task.dueDate) : 'No due date';
+  const dueToday = !task.completed && task.dueDate === todayKey;
+
+  const dateLabel = task.dueDate
+    ? formatDisplayDate(task.dueDate)
+    : "No due date";
+
+  const typeLabel = TASK_TYPES[task.type] || "Assignment";
+  const priorityLabel = PRIORITIES[task.priority] || "Medium";
+
+  // Determine task status
+  let status = "Pending";
+
+  if (task.completed) {
+    status = "Completed";
+  } else if (overdue) {
+    status = "Overdue";
+  } else if (dueToday) {
+    status = "Due today";
+  }
+
+  // Event handlers
+  function handleToggle() {
+    onToggle(task.id);
+  }
+
+  function handleEdit() {
+    onEdit(task);
+  }
+
+  function handleDelete() {
+    setConfirmDelete(true);
+  }
+
+  function handleConfirmDelete() {
+    onDelete(task.id);
+  }
+
+  function handleCancelDelete() {
+    setConfirmDelete(false);
+  }
 
   return (
-    <article className={`card task-card ${task.completed ? 'is-completed' : ''}`}>
+    <article className={`card task-card ${task.completed ? "is-completed" : ""}`}>
       <label className="task-check">
         <input
           type="checkbox"
           checked={task.completed}
-          aria-label={`Mark "${task.title}" as ${task.completed ? 'pending' : 'completed'}`}
-          onChange={() => onToggle(task.id)}
+          aria-label={`Mark "${task.title}" as ${
+            task.completed ? "pending" : "completed"
+          }`}
+          onChange={handleToggle}
         />
       </label>
 
       <div className="task-body">
         <div className="task-title-row">
           <h3 className="task-title">{task.title}</h3>
+
           <div className="badge-row">
-            <span className="badge badge-module">{task.module}</span>
-            <span className="badge badge-type">{TASK_TYPES[task.type] ?? 'Assignment'}</span>
-            <span className={`badge badge-priority-${task.priority}`}>
-              {PRIORITIES[task.priority] ?? 'Medium'}
+            <span className="badge badge-module">
+              {task.module}
             </span>
-            {overdue && <span className="badge badge-overdue">Overdue</span>}
+
+            <span className="badge badge-type">
+              {typeLabel}
+            </span>
+
+            <span className={`badge badge-priority-${task.priority}`}>
+              {priorityLabel}
+            </span>
+
+            {overdue && (
+              <span className="badge badge-overdue">
+                Overdue
+              </span>
+            )}
+
+            {dueToday && (
+              <span className="badge badge-today">
+                Due today
+              </span>
+            )}
           </div>
         </div>
 
-        {task.description && <p className="task-desc">{task.description}</p>}
+        {task.description && (
+          <p className="task-desc">{task.description}</p>
+        )}
 
         <div className="task-meta">
-          <span className={overdue ? 'meta-overdue' : undefined}>
+          <span className={overdue ? "meta-overdue" : ""}>
             {dateLabel}
-            {task.time ? ` · ${task.time}` : ''}
+            {task.time ? ` · ${task.time}` : ""}
           </span>
-          <span>{task.completed ? 'Completed' : 'Pending'}</span>
+
+          <span>{status}</span>
         </div>
       </div>
 
       <div className="task-actions">
         {confirmDelete ? (
           <>
-            <button type="button" className="btn btn-danger btn-sm" onClick={() => onDelete(task.id)}>
+            <p className="delete-message" role="status">
+              Delete this task?
+            </p>
+
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              onClick={handleConfirmDelete}
+            >
               Confirm
             </button>
+
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => setConfirmDelete(false)}
+              onClick={handleCancelDelete}
             >
-              Keep
+              Cancel
             </button>
           </>
         ) : (
           <>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => onEdit(task)}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={handleEdit}
+            >
               Edit
             </button>
+
             <button
               type="button"
               className="btn btn-ghost-danger btn-sm"
-              onClick={() => setConfirmDelete(true)}
+              onClick={handleDelete}
             >
               Delete
             </button>
