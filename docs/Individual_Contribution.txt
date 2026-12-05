@@ -1,0 +1,44 @@
+C304 CA1 - Individual Contribution
+
+Student: Feng Kaiduo
+Student ID: 25031750
+Project: BiTo - Study Workspace
+
+Contribution summary
+
+My main feature is the Dashboard, including module filtering, summary cards, completion progress, workload breakdown, upcoming deadlines, and recent notes. I also contributed the shared navigation, workspace search, delete-undo recovery, and shared application state and utility integration.
+
+Main files
+
+src/components/dashboard/DashboardView.js - Dashboard composition, local module selection and shared statistics.
+src/components/dashboard/StatCard.js - Reusable summary cards.
+src/components/dashboard/ModuleProgress.js - Completion and module progress.
+src/components/dashboard/WorkloadBreakdown.js - Task type and priority breakdown.
+src/components/dashboard/UpcomingDeadlines.js - Upcoming active tasks and completion controls.
+src/components/dashboard/RecentNotesCard.js - Recent revision notes for the selected module.
+src/components/Navigation.js - Shared view navigation and search trigger.
+src/components/GlobalSearchModal.js - Search state, Escape handling, result branches and result navigation.
+src/components/UndoToast.js - Delete recovery feedback.
+src/utils/dashboardUtils.js and src/utils/searchUtils.js - Derived statistics and workspace search.
+src/App.js - Shared state, callbacks and view integration.
+
+Commit references
+
+73504af - Module filtering, workload breakdown and recent-note helpers.
+8a7fd30 - Modular Dashboard panels and module-scoped analytics.
+d7e4d11 - Workspace search and delete-undo recovery.
+db02969 - Dashboard and search utility test suites.
+48b9579 - Component tree, folder structure and Dashboard documentation.
+8f8f91a - Merge of the Dashboard/global workspace feature.
+
+Frontend improvement and verification
+
+The Dashboard was extended from workspace-wide statistics to module-scoped statistics. This allows a student to inspect the workload and notes for one module while retaining the workspace module-progress overview. The implementation uses moduleFilter, scopedTasks and scopedNotes rather than storing duplicate statistics in component state.
+
+Commit 73504af records this change. Commit db02969 adds the related tests. The C304 scope test verifies total=3, completed=1, active=2, overdue=1, completionRate=33 and totalNotes=3 while preserving the workspace byModule data. Empty-data tests verify zero completion rate and empty result lists. The final source snapshot passes all 30 existing tests and the production build.
+
+Code explanation video
+
+Submission archive path: video/C304_CA1_25031750_FengKaiduo.mp4
+Duration: 2 minutes 49.367 seconds.
+The video explains the Dashboard structure, mock records, local filtering, summary cards, search conditions and shared utility/state integration. English subtitles are included; the recorded narration is retained. The SRT is supplied alongside the video.

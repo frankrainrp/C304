@@ -1,4 +1,6 @@
+// 引入共享优先级名称映射表
 import { PRIORITIES } from '../../data/mockData.js';
+// 引入日期格式化与统一截止状态判断函数
 import { formatDisplayDate, getTaskDeadlineStatus } from '../../utils/dateUtils.js';
 
 /**
@@ -9,6 +11,7 @@ import { formatDisplayDate, getTaskDeadlineStatus } from '../../utils/dateUtils.
 export function UpcomingDeadlines({ upcoming, todayKey, currentTime, onToggleTask, onNavigate }) {
   return (
     <section className="card panel-card" aria-labelledby="upcoming-heading">
+      {/* 面板头部：标题 + 打开 Calendar 视图快捷按钮 */}
       <div className="panel-header">
         <div>
           <h2 id="upcoming-heading">Upcoming deadlines</h2>
@@ -19,6 +22,7 @@ export function UpcomingDeadlines({ upcoming, todayKey, currentTime, onToggleTas
         </button>
       </div>
 
+      {/* 若当前范围没有未完成任务则显示空状态，否则渲染最多 5 条按截止时间排序的任务 */}
       {upcoming.length === 0 ? (
         <div className="panel-empty">
           <p>All tasks in this scope are complete. Add a new task or plan your next study session.</p>
@@ -26,6 +30,7 @@ export function UpcomingDeadlines({ upcoming, todayKey, currentTime, onToggleTas
       ) : (
         <ul className="upcoming-list">
           {upcoming.map((task) => {
+            // 调用统一时间状态机，保证与 Tasks 和 Calendar 页面的逾期/今日徽章完全一致
             const deadlineStatus = getTaskDeadlineStatus(task, todayKey, currentTime);
             const overdue = deadlineStatus === 'overdue';
             const dueToday = deadlineStatus === 'dueToday';
@@ -33,6 +38,7 @@ export function UpcomingDeadlines({ upcoming, todayKey, currentTime, onToggleTas
             return (
               <li key={task.id} className="upcoming-item">
                 <div className="upcoming-left">
+                  {/* 内联完成复选框：使用可选链 ?. 安全调用，直接回流 App.js 更新共享 tasks */}
                   <label className="upcoming-check">
                     <input
                       type="checkbox"
@@ -53,6 +59,7 @@ export function UpcomingDeadlines({ upcoming, todayKey, currentTime, onToggleTas
                     </div>
                   </div>
                 </div>
+                {/* 右侧截止日期：无日期时显示 No due date，逾期时附加红色高亮类 */}
                 <span className={`upcoming-date ${overdue ? 'meta-overdue' : ''}`}>
                   {task.dueDate ? formatDisplayDate(task.dueDate) : 'No due date'}
                 </span>

@@ -86,9 +86,9 @@ App
 - Standard responsive CSS (`src/index.css`) for layout, typography and BiTo styling.
 - Node's built-in test runner (`node --test`) for unit testing pure utility and mock data modules.
 
-Create React App is intentionally used for this CA1 project to align the development workflow and commands with the C304 teaching materials. The application remains a browser-based React frontend; this tooling choice does not alter its features or planned CA2 architecture.
-
 ### Development commands
+
+Requires Node.js 20 or later and npm.
 
 ```bash
 npm ci
@@ -153,7 +153,11 @@ C304/
 │           └── RecentNotesCard.js  # Latest 3 revision notes for the selected module scope
 ├── tests/                          # Node unit tests for dates, tasks, dashboard, search and mock data
 ├── docs/
-│   └── screenshots/
+│   ├── Individual_Contribution.txt
+│   ├── Verification_Results.txt
+│   ├── GitHub_Evidence.md
+│   ├── github_insights_contributors.png
+│   └── screenshots/                # Current desktop and mobile UI
 ├── build/                          # Generated CRA production output; not committed
 └── README.md
 ```
@@ -172,33 +176,16 @@ C304/
 
 ## 9. Mock data and CA2 entities
 
-CA1 uses fictional local data, held in React state. Changes persist while navigating but are not guaranteed to survive a page refresh. Use a shared schema agreed by all members. A study session is a task with a different `type`, not a duplicate calendar record.
+CA1 uses fictional local data, held in React state. Changes persist while navigating but are not guaranteed to survive a page refresh. Tasks and notes use the same shared schemas across the views. A study session is a task with a different `type`, not a duplicate calendar record.
 
-```javascript
-const tasks = [
-  {
-    id: 1,
-    title: "Complete C304 CA1 prototype",
-    module: "C304",
-    type: "assignment",
-    dueDate: "2026-12-07",
-    time: "08:00",
-    priority: "high",
-    completed: false,
-    description: "Review requirements and test the frontend."
-  }
-];
+The current records are created by `createInitialTasks(todayKey)` and `createInitialNotes(todayKey)` in `src/data/mockData.js`. Dates are seeded relative to the local `todayKey`.
 
-const notes = [
-  {
-    id: 1,
-    title: "React state revision",
-    module: "C304",
-    content: "State changes trigger component re-rendering.",
-    updatedAt: "2026-11-30"
-  }
-];
-```
+| Record | Actual fields |
+| --- | --- |
+| Task | String id, title, module, type, dueDate, time, priority, completed, description |
+| Note | String id, title, module, content, updatedAt |
+
+Task types are `assignment` and `study`. Notes and tasks are stored once in App state and passed to the relevant views.
 
 | Planned entity | Main fields and relationships |
 | --- | --- |
@@ -226,6 +213,50 @@ All workspace endpoints will require authentication and ownership checks in CA2.
 | POST | `/api/workspaces/:wid/notes` | Create note | Title, module, content → saved note |
 | PATCH | `/api/workspaces/:wid/notes/:id` | Update note | Changed fields → updated note |
 | DELETE | `/api/workspaces/:wid/notes/:id` | Delete note | Record ID → 204 response |
+
+## 11. Page and navigation flow
+
+The Navigation component switches between Tasks, Calendar, Notes and Dashboard through App state. Tasks and Calendar operate on the same task records. Dashboard module controls update the page-local selectedModule filter and recalculate the displayed statistics. Global search opens through the header or Ctrl+K. Search results open Tasks, Calendar or Notes according to the result type; a dated study session opens Calendar. Deleted records can be restored through UndoToast.
+
+### Current frontend
+
+Dashboard at desktop width:
+
+<img src="docs/screenshots/desktop-dashboard.png" width="640" alt="BiTo Dashboard with module filters, shared task statistics and recent notes">
+
+<details>
+<summary>Tasks, Notes and mobile Calendar</summary>
+
+<p>Tasks</p>
+<img src="docs/screenshots/desktop-tasks.png" width="640" alt="BiTo Tasks showing task filters, status and task actions">
+
+<p>Notes</p>
+<img src="docs/screenshots/desktop-notes.png" width="640" alt="BiTo Notes showing module search and revision notes">
+
+<p>Calendar at a 390-pixel viewport</p>
+<img src="docs/screenshots/mobile-calendar.png" width="280" alt="BiTo mobile Calendar and selected-day study tasks">
+
+</details>
+
+## 12. Repository and individual evidence
+
+Repository: https://github.com/frankrainrp/C304
+
+Live frontend: https://c304.vercel.app
+
+The C304 lecturer account `eaint-thiri-khit` is an existing collaborator with write permission.
+
+- [Individual contribution, files, commits and improvement](docs/Individual_Contribution.txt): Feng Kaiduo, student ID 25031750.
+- [GitHub Insights contributor distribution and collaborator evidence](docs/GitHub_Evidence.md).
+- [Final tests and production build](docs/Verification_Results.txt).
+
+The individual submission ZIP contains `video/C304_CA1_25031750_FengKaiduo.mp4` and its English subtitles, `video/C304_CA1_25031750_FengKaiduo.srt`. The video is 2 minutes 49.367 seconds long.
+
+Team ownership is listed in Section 6. The submitted source is the final local working-tree snapshot, including source comments, based on commit `8f8f91a`.
+
+## 13. AI assistance
+
+AI assistance was used for project-wide code comments and the organisation of the project architecture.
 
 ## References
 

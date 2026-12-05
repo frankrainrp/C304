@@ -1,3 +1,4 @@
+// 引入日期格式化函数展示笔记更新日期
 import { formatDisplayDate } from '../../utils/dateUtils.js';
 
 /**
@@ -8,6 +9,7 @@ import { formatDisplayDate } from '../../utils/dateUtils.js';
 export function RecentNotesCard({ notes, totalNotes, selectedModule, onNavigate }) {
   return (
     <section className="card panel-card" aria-labelledby="recent-notes-heading">
+      {/* 面板头部：显示当前模块范围内的笔记总数 + 一键跳去 Notes 视图 */}
       <div className="panel-header">
         <div>
           <h2 id="recent-notes-heading">Recent revision notes</h2>
@@ -21,6 +23,7 @@ export function RecentNotesCard({ notes, totalNotes, selectedModule, onNavigate 
         </button>
       </div>
 
+      {/* 空状态分支：当前课程暂无笔记时提示前往 Notes 记录，有笔记时展示最多 3 条摘要 */}
       {notes.length === 0 ? (
         <div className="panel-empty">
           <p>No revision notes found for this module yet. Capture key takeaways in Notes.</p>
@@ -28,6 +31,7 @@ export function RecentNotesCard({ notes, totalNotes, selectedModule, onNavigate 
       ) : (
         <ul className="recent-notes-list">
           {notes.map((note) => {
+            // 超过 110 个字符时截断并追加省略号，保持仪表盘卡片高度紧凑
             const snippet = note.content.length > 110 ? `${note.content.slice(0, 110)}...` : note.content;
             return (
               <li key={note.id} className="recent-note-item">

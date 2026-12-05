@@ -6,6 +6,7 @@
 export function ModuleProgress({ stats, selectedModule, onSelectModule }) {
   return (
     <section className="card panel-card" aria-labelledby="progress-heading">
+      {/* 面板头部：标题 + 当前统计范围说明 + 右侧完成百分比 */}
       <div className="panel-header">
         <div>
           <h2 id="progress-heading">Completion progress</h2>
@@ -16,6 +17,7 @@ export function ModuleProgress({ stats, selectedModule, onSelectModule }) {
         <span className="progress-percent">{stats.completionRate}%</span>
       </div>
 
+      {/* 无障碍进度条容器：使用 role="progressbar" 和 aria-* 属性暴露当前百分比 */}
       <div
         className="progress-track"
         role="progressbar"
@@ -27,10 +29,12 @@ export function ModuleProgress({ stats, selectedModule, onSelectModule }) {
         <div className="progress-fill" style={{ width: `${stats.completionRate}%` }} />
       </div>
 
+      {/* 进度条下方文字摘要：显示已完成/总数以及当前范围关联的笔记数 */}
       <p className="panel-caption">
         {stats.completed} of {stats.total} tasks completed · {stats.totalNotes} revision notes saved
       </p>
 
+      {/* 各课程分项进度条：每行做成可点击按钮，点击即筛选对应课程，再次点击恢复 'all' */}
       {stats.byModule.length > 0 && (
         <div className="module-bars">
           <h3>Progress by module (click to filter)</h3>

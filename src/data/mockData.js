@@ -2,28 +2,30 @@
  * Mock workspace data and shared constants aligned with the planned CA2 backend entities.
  * Owner: Feng Kaiduo
  *
- * Task shape: { id, title, module, type, dueDate, time, priority, completed, description }
- * Note shape: { id, title, module, content, updatedAt }
+ * Task 数据结构：{ id, title, module, type, dueDate, time, priority, completed, description }
+ * Note 数据结构：{ id, title, module, content, updatedAt }
  */
 import { addDays } from '../utils/dateUtils.js';
 
+// 全队共用的课程模块下拉选项与过滤标签
 export const MODULES = ['C304', 'C206', 'C339', 'C237', 'General'];
 
+// 任务优先级键值对：键用于存储与排序，值用于界面展示
 export const PRIORITIES = {
   high: 'High',
   med: 'Medium',
   low: 'Low',
 };
 
-// Study sessions share the Task entity using type='study' instead of duplicating calendar records.
+// 学习时段（study）与作业（assignment）共用同一个 Task 实体，通过 type 区分而不重复建日历表
 export const TASK_TYPES = {
   assignment: 'Assignment',
   study: 'Study Session',
 };
 
 /**
- * Generates initial tasks relative to todayKey so overdue, today, upcoming,
- * and completed states are all visible immediately on first load.
+ * 基于当天日期 todayKey 动态偏移生成 8 条初始任务：
+ * 确保任何一天首次打开应用，都能立刻看到逾期、今天到期、未来待办与已完成四种状态。
  */
 export function createInitialTasks(todayKey) {
   return [
@@ -32,7 +34,7 @@ export function createInitialTasks(todayKey) {
       title: 'Submit C206 sprint retrospective notes',
       module: 'C206',
       type: 'assignment',
-      dueDate: addDays(todayKey, -2),
+      dueDate: addDays(todayKey, -2), // 两天前到期且未完成 -> 演示逾期（Overdue）状态
       time: '18:00',
       priority: 'high',
       completed: false,
@@ -43,7 +45,7 @@ export function createInitialTasks(todayKey) {
       title: 'Complete C304 CA1 frontend prototype',
       module: 'C304',
       type: 'assignment',
-      dueDate: todayKey,
+      dueDate: todayKey, // 今天到期
       time: '17:00',
       priority: 'high',
       completed: false,
@@ -53,8 +55,8 @@ export function createInitialTasks(todayKey) {
       id: 'task-3',
       title: 'Group study session: React props & state',
       module: 'C304',
-      type: 'study',
-      dueDate: todayKey,
+      type: 'study', // 学习时段类型，在日历和负荷分布中与作业区分统计
+      dueDate: todayKey, // 今天的学习安排
       time: '14:30',
       priority: 'med',
       completed: false,
@@ -65,7 +67,7 @@ export function createInitialTasks(todayKey) {
       title: 'Draft C339 database schema diagram',
       module: 'C339',
       type: 'assignment',
-      dueDate: addDays(todayKey, 2),
+      dueDate: addDays(todayKey, 2), // 两天后到期 -> 未来待办（Pending）
       time: '23:59',
       priority: 'med',
       completed: false,
@@ -76,7 +78,7 @@ export function createInitialTasks(todayKey) {
       title: 'Revise C237 REST API status codes',
       module: 'C237',
       type: 'study',
-      dueDate: addDays(todayKey, 3),
+      dueDate: addDays(todayKey, 3), // 三天后学习时段
       time: '15:00',
       priority: 'low',
       completed: false,
@@ -87,7 +89,7 @@ export function createInitialTasks(todayKey) {
       title: 'Prepare C304 checkpoint demo slides',
       module: 'C304',
       type: 'assignment',
-      dueDate: addDays(todayKey, 5),
+      dueDate: addDays(todayKey, 5), // 五天后到期
       time: '08:00',
       priority: 'high',
       completed: false,
@@ -98,7 +100,7 @@ export function createInitialTasks(todayKey) {
       title: 'Set up GitHub repo & CRA project structure',
       module: 'C304',
       type: 'assignment',
-      dueDate: addDays(todayKey, -3),
+      dueDate: addDays(todayKey, -3), // 三天前且已完成 -> 演示已完成（Completed）状态
       time: '12:00',
       priority: 'med',
       completed: true,
@@ -109,7 +111,7 @@ export function createInitialTasks(todayKey) {
       title: 'Review C206 user story acceptance criteria',
       module: 'C206',
       type: 'study',
-      dueDate: addDays(todayKey, -1),
+      dueDate: addDays(todayKey, -1), // 昨天且已完成
       time: '16:00',
       priority: 'low',
       completed: true,
@@ -119,7 +121,7 @@ export function createInitialTasks(todayKey) {
 }
 
 /**
- * Generates sample module revision notes for the Notes view.
+ * 基于当天日期 todayKey 生成 4 条示例复习笔记，供 Notes 与 Dashboard 最近笔记卡片使用。
  */
 export function createInitialNotes(todayKey) {
   return [

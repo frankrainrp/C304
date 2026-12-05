@@ -1,7 +1,5 @@
 /**
- * Top navigation bar switching between the four core workspace views and global search.
- * Owner: Feng Kaiduo
- * Props: { activeView, onSelectView, activeCount, onOpenSearch }
+ * 顶部导航栏静态标签配置：按顺序对应 App.js 中的四个工作区视图
  */
 const NAV_ITEMS = [
   { id: 'tasks', label: 'Tasks' },
@@ -10,10 +8,16 @@ const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard' },
 ];
 
+/**
+ * Top navigation bar switching between the four core workspace views and global search.
+ * Owner: Feng Kaiduo
+ * Props: { activeView, onSelectView, activeCount, onOpenSearch }
+ */
 export function Navigation({ activeView, onSelectView, activeCount, onOpenSearch }) {
   return (
     <header className="top-nav">
       <div className="top-nav-inner">
+        {/* 左侧品牌区域：读取 public/bito-logo.png，使用 PUBLIC_URL 确保相对部署路径可用 */}
         <div className="brand">
           <img
             src={`${process.env.PUBLIC_URL}/bito-logo.png`}
@@ -26,8 +30,10 @@ export function Navigation({ activeView, onSelectView, activeCount, onOpenSearch
           </div>
         </div>
 
+        {/* 右侧导航标签组 + 全局搜索触发按钮 */}
         <nav className="nav-tabs" aria-label="Workspace views">
           {NAV_ITEMS.map((item) => {
+            // 判断当前遍历到的标签是否为正在显示的视图
             const isActive = activeView === item.id;
             return (
               <button
@@ -38,7 +44,7 @@ export function Navigation({ activeView, onSelectView, activeCount, onOpenSearch
                 onClick={() => onSelectView(item.id)}
               >
                 <span>{item.label}</span>
-                {/* Show the live active-task count on the Tasks tab */}
+                {/* 仅在 Tasks 标签且存在未完成任务时显示实时数量徽章 */}
                 {item.id === 'tasks' && activeCount > 0 && (
                   <span className="nav-badge" aria-label={`${activeCount} active tasks`}>
                     {activeCount}
@@ -48,6 +54,7 @@ export function Navigation({ activeView, onSelectView, activeCount, onOpenSearch
             );
           })}
 
+          {/* 若父组件传入了搜索打开回调，则在导航栏末尾渲染 Search (Ctrl+K) 按钮 */}
           {onOpenSearch && (
             <button
               type="button"
