@@ -1,55 +1,56 @@
 # BiTo — Study Workspace
 
-C304 Cloud Application Development | CA1: Frontend Solution Proposal and Prototype | Republic Polytechnic
+C304 CA1 — Frontend Solution Proposal and Prototype
 
-## 1. Background and research
+Student: Feng Kaiduo · 25031750
 
-Polytechnic students need to organise their academic responsibilities independently while balancing coursework, projects and other commitments.
+Repository: https://github.com/frankrainrp/C304
 
-- **Local news [1]:** The Straits Times reports student experiences of academic overload, tight deadlines and late submissions, including an account from a Republic Polytechnic student.
-- **Local news [2]:** The Straits Times describes variable polytechnic timetables and the expectation that students take responsibility for their own learning.
-- **Academic research [3]:** A meta-analysis of 31 studies involving 13,506 participants found a positive association between time management and college students’ learning outcomes (r = 0.250). The results varied considerably across studies, so they should not be interpreted as proof that a particular application improves grades.
+Live application: https://c304.vercel.app/
 
-These findings motivate a tool for organising deadlines, allocating study time and monitoring workload. The need to consolidate notes and tasks in one workspace remains a design hypothesis that should be validated with students. No primary survey results are claimed.
+## 1. Setup
 
-## 2. Problem statement
+Requires Node.js 20 or later and npm.
 
-Polytechnic students may find it difficult to manage overlapping assignment deadlines and plan their study time around changing schedules. When they maintain tasks, schedules and notes separately, they may also need to update the same information in multiple places.
+```sh
+npm ci
+npm start
+npm test
+npm run build
+```
 
-How might we help polytechnic students organise their academic responsibilities and monitor their progress through a single, easy-to-use workspace?
+The project uses React 19, JavaScript and Create React App (`react-scripts` 5.0.1). `npm start` runs the development server; `npm run build` creates the production files in `build/`.
 
-## 3. Target users
+## 2. Problem, users and needs
 
-The primary users are Singapore polytechnic students, particularly RP students managing multiple modules, assessments and independent study sessions. The secondary audience is other tertiary students with similar planning needs.
+Polytechnic students manage overlapping assignments, changing timetables and independent study. BiTo brings tasks, study sessions, revision notes and workload summaries into one browser workspace.
 
-## 4. Pain points and user needs
+The primary users are Singapore polytechnic students, particularly RP students managing several modules. They need to see deadlines, plan study time, find notes by module and review completed and outstanding work.
 
-| Pain point | User need | Application feature | Evidence |
-| --- | --- | --- | --- |
-| Overlapping deadlines and workload pressure | See upcoming work and prioritise it | Tasks, priority filters and overdue indicators | [1] |
-| Irregular schedules and independent learning | Plan study time around commitments | Calendar and study sessions | [2], [3] |
-| Difficulty keeping track of progress | See completed and outstanding work | Dashboard summary | Design inference from [1], [3] |
-| Tasks and dates maintained separately | Avoid duplicated updates | Shared task records across views | Design hypothesis; validate with users |
-| Notes organised separately | Find revision notes by module | Searchable Notes | Design hypothesis; validate with users |
+| User need | BiTo feature |
+| --- | --- |
+| Prioritise overlapping deadlines | Tasks with dates, priorities, search and filters |
+| Plan study time around commitments | Calendar with a selected-day agenda and study sessions |
+| Find revision material | Notes organised and searched by module |
+| Review progress and workload | Dashboard summaries and module filtering |
+| Avoid updating the same task in several places | Shared task records across Tasks, Calendar and Dashboard |
 
-## 5. Solution
+Local reporting describes workload pressure and irregular polytechnic schedules [1, 2]. Research associates time management with learning outcomes [3]. These motivate the planning features; they do not establish that BiTo improves grades. A browser application provides access without a dedicated installation, while React supports reusable components and immediate feedback.
 
-BiTo is a browser-based study workspace that brings assignments, study schedules, revision notes and progress summaries together. Its core design uses a shared task list so that changes to deadlines and completion status are reflected across relevant views.
+## 3. Features, ownership and navigation
 
-A web application provides access through a browser without a dedicated installation. React supports reusable components, interactive forms and immediate updates. In CA2, a backend and authentication can support persistent, user-specific data.
-
-BiTo aims to support planning and organisation; it does not claim to prevent burnout or improve grades without evaluation.
-
-## 6. CA1 scope and features
-
-| View | Core CA1 features | Owner |
+| View | Implemented features | Owner |
 | --- | --- | --- |
-| Tasks | Add, edit, delete and complete assignments or study sessions; validated controlled form; search title, module and description; combine module, priority and status filters; sort by deadline, priority or title; reset/show-all actions; consistent deadline statuses and empty states | Zheng Chengchao |
-| Calendar | Monthly view with previous/next/Today navigation, adjacent-month dates, selected-day agenda, status legend and task indicators; create study sessions; edit, reschedule, complete and delete dated tasks through shared task state | Zheng Chengchao |
-| Notes | Add, edit and delete plain-text notes; module categories; search; validation and empty states | Paul Chin |
-| Dashboard | Total, completed, active and overdue tasks; module-scoped filtering; completion rate and interactive module progress bars; assignment vs study & priority workload breakdown; inline task completion on upcoming deadlines; recent revision notes; shared navigation bar with `Ctrl+K` global search and delete-undo toast | Feng Kaiduo |
+| Tasks | Add, edit, delete and complete assignments/study sessions; validated form; search; module, priority and status filters; sorting and empty states | Zheng Chengchao |
+| Calendar | Monthly navigation, task indicators and selected-day agenda; add study sessions; edit, reschedule, complete and delete shared task records | Zheng Chengchao |
+| Notes | Add, edit and delete plain-text revision notes; module categories; search, validation and empty states | Paul Chin |
+| Dashboard | Total/completed/active/overdue counts; module scope; completion progress, workload breakdown, upcoming deadlines and recent notes | Feng Kaiduo |
 
-## 7. Component tree
+The header switches between these four views through `App` state. Tasks and Calendar update the same records; Dashboard derives its figures from those records. Dashboard module controls change its local `selectedModule` filter.
+
+Header search opens by click or `Ctrl+K`. Results open Tasks, Calendar or Notes according to their type; a dated study session opens Calendar. `Esc` closes search. A delete-undo toast can restore the latest deleted task or note. Feng Kaiduo also contributed this shared navigation, search, undo and state integration.
+
+## 4. Component tree
 
 ```text
 App
@@ -59,16 +60,16 @@ App
 │   ├── TaskFilters
 │   ├── TaskForm
 │   └── TaskList
-│       └── TaskCard (repeated)
+│       └── TaskCard
 ├── CalendarView
 │   ├── MonthGrid
 │   ├── DailyTasks
 │   └── TaskForm (reused)
 ├── NotesView
 │   ├── NoteForm
-│   └── NoteCard (repeated)
+│   └── NoteCard
 ├── DashboardView
-│   ├── StatCard (repeated)
+│   ├── StatCard (reused)
 │   ├── ModuleProgress
 │   ├── WorkloadBreakdown
 │   ├── UpcomingDeadlines
@@ -77,191 +78,106 @@ App
 └── UndoToast
 ```
 
-## 8. Technical structure
+## 5. State and mock data
 
-### Technology stack
+`src/App.js` owns the task and note arrays and passes records and update callbacks through props. Forms keep controlled draft inputs in state. Lists render arrays with stable IDs; conditional rendering handles view selection, validation, task statuses and empty/no-result states. Dashboard statistics are derived rather than stored as duplicate state.
 
-- React 19 and React DOM for the application and browser rendering.
-- Create React App (`react-scripts` 5.0.1) for the development server and production build.
-- Standard responsive CSS (`src/index.css`) for layout, typography and BiTo styling.
-- Node's built-in test runner (`node --test`) for unit testing pure utility and mock data modules.
+`src/data/mockData.js` supplies fictional RP tasks and notes through `createInitialTasks(todayKey)` and `createInitialNotes(todayKey)`. Dates are relative to the local day.
 
-### Development commands
-
-Requires Node.js 20 or later and npm.
-
-```bash
-npm ci
-npm start
-npm test
-npm run build
-```
-
-`npm start` runs the CRA development server. `npm run build` creates the deployable production output in `build/`. The `homepage` setting in `package.json` keeps generated asset paths relative for portable static deployment.
-
-### Folder structure
-
-The current frontend structure is:
-
-```text
-C304/
-├── .env.production                 # CRA production build setting
-├── package.json
-├── package-lock.json
-├── public/
-│   ├── index.html                  # CRA HTML template
-│   └── bito-logo.png               # Browser icon and header logo
-├── src/
-│   ├── index.js                    # CRA JavaScript entry point
-│   ├── index.css                   # Responsive BiTo styles and typography
-│   ├── App.js                      # Shared tasks/notes state, callbacks and view switching
-│   ├── assets/
-│   │   └── fonts/                  # LarkeNeue fonts and notice
-│   ├── data/
-│   │   └── mockData.js             # Sample RP tasks, notes, modules and constants
-│   ├── utils/
-│   │   ├── dateUtils.js            # Local date/time keys, calendar grid and shared deadline statuses
-│   │   ├── taskUtils.js            # Task sorting, filtering, status counts and validation
-│   │   ├── noteUtils.js            # Note validation
-│   │   ├── dashboardUtils.js       # Dashboard statistics, module scope, workload and recent notes
-│   │   └── searchUtils.js          # Cross-workspace search across tasks and notes
-│   └── components/
-│       ├── Navigation.js           # Top header bar, view tabs and global search trigger
-│       ├── GlobalSearchModal.js    # Ctrl+K / click cross-workspace search modal
-│       ├── UndoToast.js            # Transient undo recovery banner for deleted tasks/notes
-│       ├── tasks/
-│       │   ├── TasksView.js        # Tasks page, filters, list and empty states
-│       │   ├── TaskFilters.js      # Controlled search, module, priority, status and sort controls
-│       │   ├── TaskForm.js         # Reusable task/study session form with validation
-│       │   ├── TaskList.js         # Result count, empty states and task-card list
-│       │   ├── TaskSummary.js      # Overall and today completion progress
-│       │   └── TaskCard.js         # Task item row with status, completion and delete confirmation
-│       ├── calendar/
-│       │   ├── CalendarView.js     # Monthly calendar and daily schedule coordinator
-│       │   ├── MonthGrid.js        # Interactive monthly date grid
-│       │   └── DailyTasks.js       # Selected-day agenda panel
-│       ├── notes/
-│       │   ├── NotesView.js        # Notes page, search, module filter and grid
-│       │   ├── NoteForm.js         # Plain-text note form with validation
-│       │   └── NoteCard.js         # Module note card with edit/delete actions
-│       └── dashboard/
-│           ├── DashboardView.js    # Module-scoped workload hub coordinator
-│           ├── StatCard.js         # Reusable summary metric card
-│           ├── ModuleProgress.js   # Completion bar and interactive module progress bars
-│           ├── WorkloadBreakdown.js # Assignment/study ratio and priority distribution
-│           ├── UpcomingDeadlines.js # Next 5 active deadlines with inline completion checkboxes
-│           └── RecentNotesCard.js  # Latest 3 revision notes for the selected module scope
-├── tests/                          # Node unit tests for dates, tasks, dashboard, search and mock data
-├── docs/
-│   ├── Individual_Contribution.txt
-│   ├── Verification_Results.txt
-│   ├── GitHub_Evidence.md
-│   ├── github_insights_contributors.png
-│   └── screenshots/                # Current desktop and mobile UI
-├── build/                          # Generated CRA production output; not committed
-└── README.md
-```
-
-`public/index.html` supplies the root HTML element. CRA injects the generated scripts, which start from `src/index.js`; that entry renders `src/App.js` with React's `createRoot()` API.
-
-### State and data flow
-
-`App` owns the shared tasks and notes arrays. Tasks and Calendar receive task records and update callbacks through props. Dashboard derives statistics from the same tasks array instead of storing duplicate counts. Notes receives notes and update callbacks. Individual forms manage their draft inputs using `useState()`.
-
-- `map()` renders lists and updates matching records immutably.
-- `filter()` searches, filters and removes records.
-- `reduce()` may calculate summary values where useful.
-- Conditional rendering displays selected views, validation messages and empty states.
-- Controlled inputs use `value` and `onChange`; form submission uses `onSubmit` and `preventDefault()`.
-
-## 9. Mock data and CA2 entities
-
-CA1 uses fictional local data, held in React state. Changes persist while navigating but are not guaranteed to survive a page refresh. Tasks and notes use the same shared schemas across the views. A study session is a task with a different `type`, not a duplicate calendar record.
-
-The current records are created by `createInitialTasks(todayKey)` and `createInitialNotes(todayKey)` in `src/data/mockData.js`. Dates are seeded relative to the local `todayKey`.
-
-| Record | Actual fields |
+| Record | Current fields |
 | --- | --- |
 | Task | String id, title, module, type, dueDate, time, priority, completed, description |
 | Note | String id, title, module, content, updatedAt |
 
-Task types are `assignment` and `study`. Notes and tasks are stored once in App state and passed to the relevant views.
+Task types are `assignment` and `study`. A study session is one task record, shared with Calendar. Edits remain available while navigating but are held in memory and reset on refresh.
 
-| Planned entity | Main fields and relationships |
+## 6. Planned CA2 data entities
+
+| Entity | Planned fields and relationships |
 | --- | --- |
-| User | id, name, email, password hash (CA2 only) |
+| User | id, name, email, password hash |
 | Workspace | id, userId, name; belongs to a user |
 | Task | id, workspaceId, title, module, type, dueDate, time, priority, completed, description |
 | Note | id, workspaceId, title, module, content, updatedAt |
 
-Dashboard metrics are derived from tasks rather than stored as separate records. The schema above defines the target data model for CA1 and CA2.
+CA2 will add persistent storage, authentication and workspace ownership checks. Dashboard metrics remain derived from task records. Backend implementation is outside CA1.
 
-## 10. Planned CA2 API endpoints
-
-All workspace endpoints will require authentication and ownership checks in CA2. Backend endpoint implementation is reserved for CA2.
+## 7. Planned CA2 API
 
 | Method | Path | Purpose | Expected data |
 | --- | --- | --- | --- |
-| POST | `/api/auth/register` | Register user | Name, email, password → user summary |
-| POST | `/api/auth/login` | Authenticate user | Email, password → authenticated session |
-| GET | `/api/workspaces` | Load user's workspaces | Array of workspace summaries |
-| GET | `/api/workspaces/:wid/tasks` | Retrieve tasks for list/calendar/dashboard | Optional date/status filters → task array |
-| POST | `/api/workspaces/:wid/tasks` | Create assignment or study session | Task fields excluding ID → saved task |
-| PATCH | `/api/workspaces/:wid/tasks/:id` | Edit, reschedule or complete task | Changed fields → updated task |
-| DELETE | `/api/workspaces/:wid/tasks/:id` | Delete task | Record ID → 204 response |
+| POST | `/api/auth/register` | Register a user | Name, email, password → user summary |
+| POST | `/api/auth/login` | Authenticate | Email, password → authenticated session |
+| GET | `/api/workspaces` | Load the user's workspaces | Workspace summary array |
+| GET | `/api/workspaces/:wid/tasks` | Retrieve shared task records | Optional date/status filters → task array |
+| POST | `/api/workspaces/:wid/tasks` | Create an assignment or study session | Task fields without ID → saved task |
+| PATCH | `/api/workspaces/:wid/tasks/:id` | Edit, reschedule or complete a task | Changed fields → updated task |
+| DELETE | `/api/workspaces/:wid/tasks/:id` | Delete a task | Record ID → 204 response |
 | GET | `/api/workspaces/:wid/notes` | Retrieve notes | Optional module/search filters → note array |
-| POST | `/api/workspaces/:wid/notes` | Create note | Title, module, content → saved note |
-| PATCH | `/api/workspaces/:wid/notes/:id` | Update note | Changed fields → updated note |
-| DELETE | `/api/workspaces/:wid/notes/:id` | Delete note | Record ID → 204 response |
+| POST | `/api/workspaces/:wid/notes` | Create a note | Title, module, content → saved note |
+| PATCH | `/api/workspaces/:wid/notes/:id` | Update a note | Changed fields → updated note |
+| DELETE | `/api/workspaces/:wid/notes/:id` | Delete a note | Record ID → 204 response |
 
-## 11. Page and navigation flow
+All workspace endpoints will require authentication and ownership checks.
 
-The Navigation component switches between Tasks, Calendar, Notes and Dashboard through App state. Tasks and Calendar operate on the same task records. Dashboard module controls update the page-local selectedModule filter and recalculate the displayed statistics. Global search opens through the header or Ctrl+K. Search results open Tasks, Calendar or Notes according to the result type; a dated study session opens Calendar. Deleted records can be restored through UndoToast.
+## 8. Individual contribution and improvement
 
-### Current frontend
+My main feature is the Dashboard. I implemented its module filtering, summary cards, progress, workload, upcoming deadlines and recent-note panels, and contributed shared navigation, workspace search, undo and application integration.
 
-Dashboard at desktop width:
+| Contribution | Files |
+| --- | --- |
+| Dashboard composition and panels | `src/components/dashboard/DashboardView.js`, `StatCard.js`, `ModuleProgress.js`, `WorkloadBreakdown.js`, `UpcomingDeadlines.js`, `RecentNotesCard.js` |
+| Navigation, search and undo | `src/components/Navigation.js`, `GlobalSearchModal.js`, `UndoToast.js` |
+| Shared state and calculations | `src/App.js`, `src/utils/dashboardUtils.js`, `src/utils/searchUtils.js` |
 
-<img src="docs/screenshots/desktop-dashboard.png" width="640" alt="BiTo Dashboard with module filters, shared task statistics and recent notes">
+The Dashboard was improved from workspace-wide figures to module-scoped statistics so students can inspect one module's workload and notes. It filters the shared records and retains the workspace module-progress overview. Commit `73504af` records this improvement; `8a7fd30` separates the Dashboard panels. Commit `d7e4d11` adds workspace search and undo.
+
+Commit `db02969` adds Dashboard and search regression tests. `tests/dashboardUtils.test.mjs` checks module-scoped totals, completion rate, note counts and the retained workspace breakdown, plus empty-data behaviour. This verifies the improvement without duplicating statistics in component state.
+
+The personal ZIP includes `video/C304_CA1_25031750_FengKaiduo.mp4` (2 minutes 49.367 seconds). It explains the Dashboard structure, mock records, module filtering, summary cards, search and shared state/utilities. English captions are included in the video.
+
+## 9. GitHub evidence
+
+Lecturer account `eaint-thiri-khit` is a collaborator with write permission, rechecked through the GitHub API on 5 December 2026.
+
+[GitHub Insights contributor distribution](https://github.com/frankrainrp/C304/graphs/contributors), snapshot captured on 3 December 2026:
+
+| Account | Insights commits |
+| --- | ---: |
+| ZhengChengchao | 17 |
+| frankrainrp | 6 |
+| Total | 23 |
+
+These dated statistics exclude merge and empty commits and describe commit activity rather than ownership or effort.
+
+<img src="docs/github_insights_contributors.png" width="640" alt="GitHub Insights snapshot dated 3 December 2026: ZhengChengchao 17 commits and frankrainrp 6 commits">
+
+## 10. Current frontend
+
+<img src="docs/screenshots/desktop-dashboard.png" width="640" alt="Dashboard module scope, task statistics, workload, deadlines and notes">
 
 <details>
 <summary>Tasks, Notes and mobile Calendar</summary>
 
 <p>Tasks</p>
-<img src="docs/screenshots/desktop-tasks.png" width="640" alt="BiTo Tasks showing task filters, status and task actions">
+<img src="docs/screenshots/desktop-tasks.png" width="640" alt="Tasks with search, filters, status and editing actions">
 
 <p>Notes</p>
-<img src="docs/screenshots/desktop-notes.png" width="640" alt="BiTo Notes showing module search and revision notes">
+<img src="docs/screenshots/desktop-notes.png" width="640" alt="Module-based revision notes with search and editing actions">
 
-<p>Calendar at a 390-pixel viewport</p>
-<img src="docs/screenshots/mobile-calendar.png" width="280" alt="BiTo mobile Calendar and selected-day study tasks">
+<p>Mobile Calendar</p>
+<img src="docs/screenshots/mobile-calendar.png" width="280" alt="Calendar at a 390-pixel viewport with the selected-day agenda">
 
 </details>
 
-## 12. Repository and individual evidence
+## 11. AI assistance
 
-Repository: https://github.com/frankrainrp/C304
-
-Live frontend: https://c304.vercel.app
-
-The C304 lecturer account `eaint-thiri-khit` is an existing collaborator with write permission.
-
-- [Individual contribution, files, commits and improvement](docs/Individual_Contribution.txt): Feng Kaiduo, student ID 25031750.
-- [GitHub Insights contributor distribution and collaborator evidence](docs/GitHub_Evidence.md).
-- [Final tests and production build](docs/Verification_Results.txt).
-
-The individual submission ZIP contains `video/C304_CA1_25031750_FengKaiduo.mp4` and its English subtitles, `video/C304_CA1_25031750_FengKaiduo.srt`. The video is 2 minutes 49.367 seconds long.
-
-Team ownership is listed in Section 6. The submitted source is the final local working-tree snapshot, including source comments, based on commit `8f8f91a`.
-
-## 13. AI assistance
-
-AI assistance was used for project-wide code comments and the organisation of the project architecture.
+AI-assisted work includes project-wide code comments and organisation of the project architecture.
 
 ## References
 
-[1] Satria, A. S. (2024, July 26). [Picking yourself up after burning out](https://www.straitstimes.com/singapore/picking-yourself-up-after-burning-out). *The Straits Times*.
+[1] Satria, A. S. (2024, July 26). [Picking yourself up after burning out](https://www.straitstimes.com/singapore/picking-yourself-up-after-burning-out). The Straits Times.
 
-[2] Wong, C. (2025, January 10). [Poly survival guide: 5 things every freshman should know](https://www.straitstimes.com/singapore/poly-survival-guide-5-things-every-freshman-should-know). *The Straits Times*.
+[2] Wong, C. (2025, January 10). [Poly survival guide: 5 things every freshman should know](https://www.straitstimes.com/singapore/poly-survival-guide-5-things-every-freshman-should-know). The Straits Times.
 
-[3] Liu, B., Ma, P., & Jia, F. (2026, March 26). [Systematic review and meta-analysis of the impact of time management on college students’ learning outcomes](https://doi.org/10.3389/fpsyg.2026.1700298). *Frontiers in Psychology, 17*, 1700298.
+[3] Liu, B., Ma, P., & Jia, F. (2026). [Systematic review and meta-analysis of the impact of time management on college students' learning outcomes](https://doi.org/10.3389/fpsyg.2026.1700298). Frontiers in Psychology, 17, 1700298.
